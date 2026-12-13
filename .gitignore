@@ -1,0 +1,43 @@
+# Client and optional plugin build output
+/SilkLoom/
+/dist/
+/artifacts/
+**/bin/
+**/obj/
+*.dll
+*.exe
+*.pdb
+*.zip
+*.7z
+/src/SilkLoom.ico
+/src/*.png
+
+# Local game files, user saves and generated state
+/BepInEx/
+/Hollow Knight Silksong_Data/
+/MonoBleedingEdge/
+*.dat
+*.dat.*
+*.point
+*.tmp
+*.bak*
+*.log
+*.cfg
+*.ini
+*.local
+.env
+.env.*
+SilkLoom_Backups/
+Restore_Points*/
+Backup_*/
+
+# IDE and OS
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.cache
+Thumbs.db
+Desktop.ini
+.DS_Store
