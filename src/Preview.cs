@@ -20,7 +20,7 @@ public class Preview {
         var png=new PngBitmapEncoder();
         png.Frames.Add(BitmapFrame.Create(bitmap));
         using(var output=File.Create(filename+".png"))png.Save(output);
-        Console.WriteLine(((TextBlock)w.FindName("Title")).Text+" "+((TextBlock)w.FindName("Status")).Text);
+        Console.WriteLine(filename+" "+((TextBlock)w.FindName("Status")).Text);
     }
     void Click(string name,int id) {
         var btn=(ButtonBase)((Panel)w.FindName(name)).Children[id];
@@ -40,7 +40,7 @@ public class Preview {
     if(!((Button)w.FindName("Apply")).IsEnabled) throw new Exception("Toggle failed");
     Render("SilkLoom/src/Change",825,495);
     Click("Tabs",4);
-    ((Button)w.FindName("Detect")).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+
     Console.WriteLine(((TextBlock)w.FindName("Connection")).Text);
     Render("SilkLoom/src/Detect",850,560);
     Console.WriteLine(string.Join("/",((ComboBox)w.FindName("Fonts")).Items.Cast<object>()));
@@ -77,6 +77,9 @@ public class Preview {
         Click("Tabs",1);
         Render("SilkLoom/src/MiSans",850,560);
     }
+    Click("Tabs",5);
+    Render("SilkLoom/src/Misc",870,630);
+    if(((Panel)w.FindName("Records")).Children.Count!=265)throw new Exception("journal");
     Console.WriteLine("PASS magnet / 2 marks / warp / ACK / ghost / drawer");
  }
 }

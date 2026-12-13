@@ -1,0 +1,265 @@
+Abyss Crawler Large|阴影冲锋者|6
+Abyss Crawler|阴影爬虫|16
+Abyss Mass|蒙召救主|1
+Arborium Keeper|忆廊使徒|2
+Aspid Collector|阿克尼|15
+Bell Fly|有翼绒甲虫|12
+Bell Goomba|绒甲虫|25
+Black Thread Core|虚空聚合体|8
+Blade Spider Hang|纺络跳蛛|10
+Blade Spider|纺络蛛|20
+Bloat Roach|浮肿蟑螂|12
+Bloom Puncher|假面丽花|20
+Bloom Shooter|爆粉葵|10
+Blue Assistant|生质异化的赞戈|1
+Blueblood Angel|生质迪娅|1
+Blueblood Whale|生质拉克斯|1
+Bone Beast|钟道兽|1
+Bone Circler Vicious|狂躁刃尾蜂|15
+Bone Circler|刃尾蜂|25
+Bone Crawler|刺铠虫|25
+Bone Flyer Giant|残暴的兽蝇|2
+Bone Flyer|兽蝇|30
+Bone Goomba Bounce Fly|颅翼虫|15
+Bone Goomba Large|颅蛮虫|15
+Bone Goomba|颅潜虫|35
+Bone Hopper Giant|硬骨长者|10
+Bone Hopper|硬骨跳跃者|20
+Bone Hunter Buzzer|斯卡尔飞蚁|30
+Bone Hunter Chief|最终之爪|6
+Bone Hunter Child|斯卡尔斥候|20
+Bone Hunter Fly|斯卡尔长矛手|10
+Bone Hunter Throw|斯卡尔守卫|2
+Bone Hunter Tiny|斯卡尔工蚁|25
+Bone Hunter Trapper|被放逐的格尔|1
+Bone Hunter|斯卡尔追猎者|15
+Bone Roller|卷球幼兽|30
+Bone Spitter|焦油螨|10
+Bone Thumper|髓渊兽|8
+Bone Worm BlueBlood|生质幼虫|15
+Bone Worm BlueTurret|生质蠕虫|6
+Bone Worm|戈鲁姆|10
+Catcher Fly|翼隐士|8
+Catcher Long|叉隐士|10
+Catcher|钩隐士|12
+Centipede Trap|加尔皮德|30
+Citadel Bat Large|帷虫之主|4
+Citadel Bat|帷虫|30
+Clam Air|鼓风蚌|8
+Clam Goomba|蚌兽|8
+Clockwork Dancer|机枢舞者|1
+Clover Dancer|三叶草舞者|1
+Cloverstag White|苍白苜鹿|1
+Cloverstag|苜鹿|10
+Conductor Boss|失缚怨魂|1
+Coral Big Jellyfish|尤玛玛|3
+Coral Brawler|卡拉卡格|8
+Coral Bubble Brute|珊瑚卡拉卡|6
+Coral Conch Driller Giant|巨型螺蝇|2
+Coral Conch Driller|螺蝇|8
+Coral Conch Shooter Heavy|重甲掷面虫|14
+Coral Conch Shooter|掷面虫|25
+Coral Conch Stabber|刺螺虫|16
+Coral Flyer Throw|雅戈|12
+Coral Flyer|卡卡利|10
+Coral Goomba Large|珊瑚巨怪|6
+Coral Goombas|珊瑚壳虫|10
+Coral Hunter|阿利塔|6
+Coral Judge Child|蠕行幼虫|4
+Coral Judge|裁决者|15
+Coral King|壳王 卡汗|1
+Coral Spike Goomba|珊瑚绒甲虫|15
+Coral Swimmer Fat|凯虫|10
+Coral Swimmer Small|尤玛|16
+Coral Warrior Grey|边陲守望者|1
+Coral Warrior|卡拉卡|10
+Crawfather|鸦虫教父|1
+Crow|鸦虫|25
+Crowman Dagger Juror|矮鸦虫陪审员|8
+Crowman Dagger|矮鸦虫|15
+Crowman Juror Tiny|鸦虫陪审员|15
+Crowman Juror|高鸦虫陪审员|10
+Crowman|高鸦虫|20
+Crypt Worm|戈鲁姆幼虫|25
+Crystal Drifter Giant|巨型冰晶虫|3
+Crystal Drifter|冰晶虫|10
+Dock Bomber|燧焰飞工|10
+Dock Charger|深潜者|5
+Dock Flyer|燧石飞工|25
+Dock Guard Thrower|监工兄弟 西格尼斯 &amp; 格隆|1
+Dock Worker|炼岩工|25
+Dragonfly Large|潘德拉戈|10
+Dustroach Pollywog|沼蛆|12
+Dustroach|淤秽蟑螂|20
+Farmer Catcher|灵丝筛工|20
+Farmer Centipede|残丝耙工|15
+Farmer Scissors|裁丝疯匠|25
+Farmer Wisp|焚身信徒|8
+Fields Flock Flyers|惊叫虫|15
+Fields Flyer|拟草蛾|20
+Fields Goomba|拟草虫|25
+First Weaver|原初罪者|1
+Flower Drifter|幻形花虻|25
+Flower Queen|尼莱斯|1
+Flying Reelbug|跃水飞鳞|40
+Garmond|失心加蒙德|1
+Garmond_Zaza|加蒙德 &amp; 扎扎|1
+Giant Centipede|噬钟者|1
+Giant Flea|巨蚤|1
+Gloom Beast|幽暗巨兽|4
+Gloomfly|幽暗囊|15
+Gnat Giant|螨母|10
+Grass Goomba|卷叶虫|10
+Grasshopper Child|金达尼尔|10
+Grasshopper Fly|埃斯卡里昂|10
+Grasshopper Slasher|维达尼尔|10
+Gull Boss|贪食者阿伯沙姆|1
+Gull Mid|肥胖格罗尔|10
+Gull Small|格罗尔|25
+Hornet Dragonfly|潘德拉|10
+Hunter Queen|斯卡尔歌后 卡梅莉塔|1
+Jelly Giant|劳穆|4
+Jelly Tiny|劳拉|40
+Lace|蕾丝|2
+Last Judge|末代裁决者|1
+Lifeblood Fly|生质飞籽|8
+Lightbearer|执灯者|20
+Lilypad Fly|滑叶虫|12
+Lilypad Trap|拟态睡莲|6
+Lost Lace|失心蕾丝|1
+Maggots|淤秽蛆|80
+Mite Heavy|帷螨|20
+Mite|暗螨|30
+Mitefly|飞蚀螨|25
+MossBone Crawler Fat|大型苔藓蠕虫|3
+MossBone Crawler|苔藓蠕虫|25
+MossBone Fly|苔翼虫|20
+Mossbone Mother|苔藓之母|3
+Peaks Drifter|雪精灵|20
+Phantom|幽影|1
+Pilgrim 01 Song|圣咏扑袭者|30
+Pilgrim 01|扑袭朝圣者|35
+Pilgrim 02 Song|圣咏尖角虫|15
+Pilgrim 02|壮硕朝圣者|10
+Pilgrim 03 Song|圣咏钟卫|25
+Pilgrim 03 Understore|圣厂擦地工|20
+Pilgrim 03|伏地朝圣者|35
+Pilgrim 04 Song|圣咏飞虫|20
+Pilgrim 04|角枪朝圣者|15
+Pilgrim 05|年迈朝圣者|5
+Pilgrim Bell Thrower|朝圣钟卫|10
+Pilgrim Bellthrower Fly|有翼朝圣钟卫|10
+Pilgrim Fisher|渔夫|20
+Pilgrim Fly|残翼朝圣者|25
+Pilgrim Hiker|攀山朝圣者|10
+Pilgrim Moss Spitter|苔蚀朝圣者|20
+Pilgrim Staff Understore|圣厂清扫工|10
+Pilgrim StaffWielder|引路朝圣者|15
+Pilgrim Stomper Song|圣咏长老|6
+Pinstress Boss|针姬|1
+Pirate Boss Kelp|恐怖之爪|1
+Pirate Boss|蓝血船长|1
+Pirate Cannonball|投掷劫掠者|12
+Pirate Crab|钳爪劫掠者|12
+Pirate Fly|火炮劫掠者|32
+Pirate Hookfly|桅蝇劫掠者|15
+Pirate Hookshot|钩索劫掠者|32
+Pirate Huge|班头劫掠者|2
+Poke Swimmer|旋角凯虫|10
+Pond Skater|滑水者|15
+Prawn Kelp|绿藻斯奎布|10
+Prawn|斯奎布|12
+Rhino|犀角掘地兽|2
+Roachfeeder Short|蟑群牧者|20
+Roachfeeder Tall|蟑螂饲养员|20
+Roachkeeper Chef Tiny|蟑螂厨师|10
+Roachkeeper Chef|失格大厨 卢戈利|1
+Roachkeeper|蟑螂监管者|10
+Rock Roller|燧甲虫|3
+Roof Crab|悬峭兽|1
+Rosary Pilgrim|念珠朝圣者|2
+Rosary Thief|念珠窃贼|4
+Saltspore|盐孢|30
+Sand Centipede|沙噬虫|40
+Scholar|书库管理员|10
+Scrollkeeper|诵经使|15
+Seth|赛斯|1
+Shakra|沙克拉|1
+Shell Fossil Mimic|碎甲突袭者|3
+Shellwood Gnat|壳木蚋虫|15
+Shellwood Wasp|木蜂|12
+Shield Dock Worker|烟岩筛工|10
+Silk Boss|崇高圣母 灵丝|1
+Skull King|颅骨暴君|1
+Slab Fly Broodmother|育母|1
+Slab Fly Large|狱卒蝇|8
+Slab Fly Mid|看守蝇|10
+Slab Fly Small Fresh|新生蝇|20
+Slab Fly Small|痂蝇|15
+Slab Prisoner Fly New|弱小悔罪者|6
+Slab Prisoner Leaper New|悔罪者|8
+Small Crab|小悬峭兽|3
+Song Administrator|圣咏大臣|15
+Song Automaton 01|机枢咏者|20
+Song Automaton 02|机枢清道夫|12
+Song Automaton Ball|机枢击钹者|1
+Song Automaton Fly Spike|机枢棘球|10
+Song Automaton Fly|机枢工蜂|15
+Song Automaton Goomba|机枢巡游者|15
+Song Automaton Shield|机枢守卫|8
+Song Creeper|殡葬师|10
+Song Golem|第四圣咏团|1
+Song Handmaiden|丝偶侍女|10
+Song Heavy Sentry|圣咏槌手|3
+Song Knight|次席戍卫|1
+Song Pilgrim 01|圣咏特使|20
+Song Pilgrim 02|医师|3
+Song Pilgrim 03|圣咏使徒|25
+Song Pilgrim Maestro|圣咏指挥|6
+Song Reed Grand|精英簧片战士|12
+Song Reed|簧片战士|30
+Song Scholar Acolyte|书库之子|20
+Song Threaded Husk Spin|残丝轮骸|8
+Song Threaded Husk|残丝躯壳|8
+Spike Lazy Flyer|伊莫巴|4
+Spike Swimmer|钢棘凯虫|15
+Spine Floater|绒棘虫|15
+Spinner Boss|黑寡妇|1
+Splinter Queen|碎裂者长姊|1
+Squid Blueblood|生质异化的库特勒|8
+Squid|库特勒|10
+Stick Insect Charger|尖角碎裂者|10
+Stick Insect Flyer|裂皮碎裂者|10
+Stick Insect|碎裂者|12
+Surface Scuttler|沙行虫|10
+Swamp Barnacle|巴纳克|8
+Swamp Drifter|娥叶虫|25
+Swamp Ductsucker|腐殖吮吸者|6
+Swamp Goomba|沼泽螨|20
+Swamp Mosquito Skinny|酸涎飞蚋|20
+Swamp Mosquito|沼栖飞蚋|30
+Swamp Muckman Tall|斯提金捕手|12
+Swamp Muckman|斯提金猎手|15
+Swamp Shaman|伟大的格洛|1
+Tar Slug Huge|成年熔岩蛞蝓|8
+Tar Slug|熔岩蛞蝓|12
+Tormented Trobbio|痛苦的特罗比奥|1
+Trobbio|特罗比奥|1
+Understore Automaton EX|机枢搬运工|12
+Understore Automaton|机枢飞工|25
+Understore Heavy|圣厂维修工|4
+Understore Mite Giant|巨型帷螨|6
+Understore Poker|圣厂戳刺工|25
+Understore Small|圣厂工虫|15
+Understore Thrower|圣厂投掷工|25
+Vampire Gnat|荒沼翼主|1
+Void Tendrils|虚空卷须|1
+Weaver Servitor Large|仆从博兰|5
+Weaver Servitor|仆从伊格尼姆|8
+White Palace Fly|翅膀傀儡|10
+Wisp Pyre Effigy|炽焰之父|1
+Wisp|火灵|15
+Woodtock Large|潜行啄虫|6
+Woodtock Small|爬行啄虫|8
+Wraith|丝魂|10
+Zap Core Enemy|伏特维姆|1

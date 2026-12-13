@@ -1,4 +1,4 @@
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="SilkLoom  |  丝之歌  1.0.0" Width="910" Height="726" MinHeight="520" MinWidth="770" WindowStartupLocation="CenterScreen" UseLayoutRounding="True" FontFamily="Fusion Pixel 12px Proportional zh_hans, SimSun, Microsoft YaHei UI" FontSize="14" Foreground="#482D3C" Background="#FFF9FB" TextOptions.TextRenderingMode="Aliased" TextOptions.TextFormattingMode="Display">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="SilkLoom  |  丝之歌  1.1.0-preview.1" Width="910" Height="726" MinHeight="520" MinWidth="770" WindowStartupLocation="CenterScreen" UseLayoutRounding="True" FontFamily="Fusion Pixel 12px Proportional zh_hans, SimSun, Microsoft YaHei UI" FontSize="14" Foreground="#482D3C" Background="#FFF9FB" TextOptions.TextRenderingMode="Aliased" TextOptions.TextFormattingMode="Display">
 <Window.Resources>
  <Style TargetType="Button">
   <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="#765063"/>
@@ -38,7 +38,6 @@
   <Border Background="White" DockPanel.Dock="Top" Padding="22,14" BorderBrush="#F4DDE6" BorderThickness="0,0,0,1">
    <DockPanel>
     <Button Name="OpenSlots" DockPanel.Dock="Left" Background="#FCE5EF" Foreground="#973F66" Padding="14,11" Margin="0,0,15,0" Content="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="17" ToolTip="设置" AutomationProperties.Name="设置"/>
-    <TextBlock DockPanel.Dock="Right" Text="SilkLoom  1.0.0" Margin="20,0,0,0" VerticalAlignment="Center" Foreground="#AB4D73" FontWeight="Bold" FontSize="16"/>
     <Border Background="White" BorderBrush="#EBCEDB" BorderThickness="1" CornerRadius="5" Padding="10,0" Height="37">
      <DockPanel><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE721;" Foreground="#627279" VerticalAlignment="Center" Margin="0,0,9,0"/>
       <Button Name="CancelSearch" DockPanel.Dock="Right" Content="&#xE711;" FontSize="12" FontFamily="Segoe MDL2 Assets" Padding="5,4" ToolTip="清除搜索"/>
@@ -55,12 +54,8 @@
    </DockPanel>
   </Border>
   <StackPanel DockPanel.Dock="Top" Margin="24,12,24,0">
-   <DockPanel>
-    <Button Name="History" DockPanel.Dock="Right" Content="备份与恢复" Background="#FDEAF1" VerticalAlignment="Center"/>
-    <StackPanel><TextBlock Name="Title" FontSize="22" FontWeight="SemiBold"/><TextBlock Name="Meta" Foreground="#5E7277" FontSize="13" Margin="0,5,0,0"/></StackPanel>
-   </DockPanel>
-   <Border Background="#FBE6F0" CornerRadius="6" Padding="4" Margin="0,18,0,12">
-    <UniformGrid Name="Tabs" Columns="5"/>
+   <Border Background="#FBE6F0" CornerRadius="6" Padding="4" Margin="0,0,0,12">
+    <UniformGrid Name="Tabs" Columns="6"/>
    </Border>
    <DockPanel>
     <Button Name="Clear" DockPanel.Dock="Right" Content="清空"/>
@@ -69,9 +64,9 @@
     <Button Name="Detect" DockPanel.Dock="Right" Content="检测连接" Background="#FCE5EF" Margin="10,0,0,6" Visibility="Collapsed"/>
     <TextBlock Name="Connection" VerticalAlignment="Center" Foreground="#974869"/>
    </DockPanel>
-   <DockPanel Name="ToolsBar" Margin="0,10,0,10"><TextBlock Name="Count" DockPanel.Dock="Right" Foreground="#607579" FontSize="13"/><TextBlock Name="Section" Foreground="#455C63" FontSize="13"/></DockPanel>
+
   </StackPanel>
-  <Grid Name="Body" ClipToBounds="True">
+  <Grid Margin="0,9,0,0" Name="Body" ClipToBounds="True">
    <Grid.RenderTransform><TranslateTransform/></Grid.RenderTransform>
    <DockPanel Name="Inventory">
     <CheckBox Name="Magnet" Visibility="Collapsed" MinHeight="66" Margin="5,0,5,9" ToolTip="独立开关，立即保存，不占槽位">
@@ -86,10 +81,32 @@
    <ScrollViewer Name="Scroller" VerticalScrollBarVisibility="Auto"><UniformGrid Name="Rows" Columns="2" VerticalAlignment="Top"/></ScrollViewer>
   </Grid>
    </DockPanel>
+   <ScrollViewer Name="MiscPane" VerticalScrollBarVisibility="Auto" Margin="24,0,22,14" Visibility="Collapsed">
+    <StackPanel>
+     <DockPanel Margin="0,0,0,10">
+      <Button Name="SaveExtras" DockPanel.Dock="Right" Background="#B74672" Foreground="White" Content="保存杂项"/>
+      <TextBlock Name="ExtraState" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#96415F"/>
+     </DockPanel>
+     <UniformGrid Columns="2" Name="ExtraGrid">
+      <CheckBox Name="Easy" Content="轻松钓鱼" Margin="0,0,6,8" ToolTip="将普通和困难的收线难度降到简单"/>
+      <CheckBox Name="Fast" Content="快速钓鱼" Margin="6,0,0,8" ToolTip="缩短等待上钩和试探停顿"/>
+      <CheckBox Name="Quiet" Content="静音丝母背景哀嚎" Margin="0,0,6,8"/>
+      <CheckBox Name="One" Content="单次伤害上限为 1" Margin="6,0,0,8"/>
+      <DockPanel Margin="0,0,6,0" Background="White"><TextBox Name="Geo" DockPanel.Dock="Right" Width="84" Padding="7,6" MaxLength="4" BorderBrush="#EDD3DF"/><TextBlock Text="念珠获取倍数" Margin="14,0" VerticalAlignment="Center"/></DockPanel>
+      <DockPanel Margin="6,0,0,0" Background="White"><TextBox Name="Shards" DockPanel.Dock="Right" Width="84" Padding="7,6" MaxLength="4" BorderBrush="#EDD3DF"/><TextBlock Text="甲壳碎片获取倍数" Margin="14,0" VerticalAlignment="Center"/></DockPanel>
+     </UniformGrid>
+     <TextBlock Name="ExtraHint" Foreground="#944161" Margin="0,8,0,0" TextWrapping="Wrap"/>
+     <DockPanel Margin="0,15,0,8">
+      <Button Name="UnlockAll" Content="全部解锁" DockPanel.Dock="Right" Background="#FBE5EE"/>
+      <TextBlock Text="猎人图鉴" FontWeight="Bold" FontSize="17" VerticalAlignment="Center"/>
+     </DockPanel>
+     <StackPanel Name="Records"/>
+    </StackPanel>
+   </ScrollViewer>
    <DockPanel Name="LivePane" Margin="24,0,24,12" Visibility="Collapsed">
     <Border DockPanel.Dock="Top" Background="White" BorderBrush="#F5DCE7" BorderThickness="1" Padding="12">
-     <DockPanel><Button Name="Ghost" DockPanel.Dock="Right" Content="开启无实体" Background="#FCE5EF"/>
-      <StackPanel><TextBlock Text="角色碰撞" FontWeight="Bold"/><TextBlock Name="LiveStatus" Margin="0,5,8,0" TextWrapping="Wrap"/></StackPanel>
+     <DockPanel><Button Name="Ghost" DockPanel.Dock="Right" Content="开启无敌穿墙" Background="#FCE5EF"/>
+      <StackPanel><TextBlock Text="无敌与穿墙" FontWeight="Bold"/><TextBlock Name="LiveStatus" Margin="0,5,8,0" TextWrapping="Wrap"/></StackPanel>
      </DockPanel>
     </Border>
     <DockPanel DockPanel.Dock="Top" Margin="0,16,0,10">
@@ -119,6 +136,7 @@
    </DockPanel>
   </StackPanel>
   <StackPanel DockPanel.Dock="Bottom" Margin="14,6,14,15">
+   <Button Name="History" Content="备份与恢复" HorizontalContentAlignment="Left" Background="#FDEAF1" Margin="0,0,0,6"/>
    <Button Name="Revive" HorizontalContentAlignment="Left" Background="#F9D6E4" Foreground="#9B385F" Margin="0,0,0,5">
     <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE72C;" VerticalAlignment="Center"/><TextBlock Margin="10,0,0,0" Text="钢魂恢复"/></StackPanel>
    </Button>

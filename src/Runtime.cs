@@ -17,6 +17,7 @@ public sealed partial class Keeper {
     float oldGravity;
     ShellShard[] drops=new ShellShard[0];
     bool magnet;
+    string effectsToken;
     static readonly FieldInfo SaveDir=typeof(DesktopPlatform).GetField("saveDirPath",BindingFlags.Instance|BindingFlags.NonPublic|BindingFlags.Public);
     void StopGhost() {
         if(ghost) {ghost.gravityScale=oldGravity;ghost.linearVelocity=Vector2.zero;}
@@ -24,7 +25,7 @@ public sealed partial class Keeper {
         suppressed.Clear(); ghost=null;
     }
     void OnDisable() {
-        StopGhost(); owner=null;token=null;pending=null;root=null; drops=new ShellShard[0];
+        AudioTick(false); options=new Extras(); StopGhost(); owner=null;token=null;pending=null;root=null; drops=new ShellShard[0];
     }
     void LateUpdate() {
         try { Frame(); }
@@ -66,6 +67,12 @@ public sealed partial class Keeper {
         if(Time.unscaledTime>=nextPoll) {
             nextPoll=Time.unscaledTime+.25f;
             try {
+                options=Extras.Read(root);
+                AudioTick(options.Quiet);
+                if(effectsToken!=token) {
+                    Bridge.Write(root,"effects",token,failure);
+                    effectsToken=token;
+                }
                 var setting=Bridge.Read(root,"magnet");
                 magnet=setting.Length>0 && setting[0]=="1";
                 var cmd=Bridge.Read(root,"request");
@@ -115,12 +122,13 @@ public sealed partial class Keeper {
     string Execute(GameManager gm,HeroController h,string[] cmd) {
         if(cmd[3]=="solid") {StopGhost();return "已恢复碰撞";}
         if(cmd[3]=="ghost") {
-            if(ghost) return "无实体已开启";
+            if(!damageReady)return "伤害保护未加载，已阻止无实体";
+            if(ghost) return "无敌无实体已开启";
             ghost=h.Body;ghostPos=ghost.position;oldGravity=ghost.gravityScale;
             foreach(var c in ghost.GetComponentsInChildren<Collider2D>())
                 if(c.enabled && !c.isTrigger && c.attachedRigidbody==ghost) {suppressed.Add(c);c.enabled=false;}
             if(suppressed.Count==0) {StopGhost();return "未找到可关闭的角色碰撞体";}
-            return "无实体已开启";
+            return "无敌无实体已开启";
         }
         float x,y;
         if(cmd[3]!="warp" || cmd.Length!=8 || !Bridge.Coord(cmd[5],out x) || !Bridge.Coord(cmd[6],out y)) return "无效的传送点";
