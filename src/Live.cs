@@ -15,7 +15,7 @@ public sealed partial class Client {
         var home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SilkLoom");
         var mi=Fonts.SystemFontFamilies.FirstOrDefault(f=>f.FamilyNames.Values.Any(n=>n=="MiSans" || n=="MiSans Regular" || n=="MiSans 常规"));
         var pixel=w.FontFamily;
-        menu.ItemsSource=new[]{"像素字体",mi!=null?"MiSans（常规）":"MiSans（未安装，回退雅黑）","微软雅黑"};
+        menu.ItemsSource=new[]{"常规字体","MiSans字体","微软雅黑"};
         int selected=0;
         try {int.TryParse(Bridge.Read(home,"font").FirstOrDefault(),out selected);} catch(IOException){} catch(UnauthorizedAccessException){}
         void ApplyFont(int id) {
@@ -134,7 +134,7 @@ public sealed partial class Client {
             if(q=="设置" || q=="字体" || q=="存档" || q.Contains("钢魂") || q.Contains("碎档")) Slide(true);
             int next=page;
             if(new[]{"无敌","检测连接","传送","无实体","碰撞","局内","传送点"}.Any(k=>k.Contains(q)))next=4;
-            else if(new[]{"杂项","轻松钓鱼","快速钓鱼","丝母哀嚎","伤害","念珠获取倍数","甲壳获取倍数","图鉴"}.Any(k=>q.Length>=2 && k.Contains(q)) || Journal.All.Any(j=>j.Match(q)) && !Item.All.Any(MatchesText))next=5;
+            else if(MiscTerms.Any(k=>q.Length>=2 && k.Contains(q)) || Journal.Entries.Any(j=>j.Match(q)) && !Item.All.Any(MatchesText))next=5;
             else if(virtualSearch) next=1;
             else if(q=="常驻"||q=="免槽"||q=="永久") {Page(2);return;}
             else if(q=="纹章"||q=="护符"||q=="能力") {Page(q=="纹章"?0:q=="能力"?3:1);return;}

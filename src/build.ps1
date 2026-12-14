@@ -1,7 +1,7 @@
 param([string]$Managed, [string]$BepInEx)
 $ErrorActionPreference = "Stop"
 $src=$PSScriptRoot
-$out=[IO.Directory]::CreateDirectory((Join-Path $src '../SilkLoom')).FullName
+$out=[IO.Directory]::CreateDirectory((Join-Path $src '../miaomiaoSilkSong')).FullName
 $sdk=(dotnet --list-sdks | Select-Object -Last 1)
 if ($sdk -notmatch '^(\S+) \[(.+)\]') { throw "Install .NET SDK." }
 $csc=Join-Path $Matches[2] "$($Matches[1])/Roslyn/bincore/csc.dll"
@@ -12,7 +12,7 @@ dotnet $csc @common @refs /t:exe "/out:$src/Icon.exe" "$src/Icon.cs"
 if ($LASTEXITCODE) {throw 'Icon build failed'}
 & "$src/Icon.exe" "$src/SilkLoom.ico"
 if ($LASTEXITCODE) {throw 'Icon generation failed'}
-dotnet $csc @common @refs /t:winexe "/out:$out/SilkLoom.exe" "/win32icon:$src/SilkLoom.ico" "/resource:$src/Main.xaml,Main.xaml" "$src/Save.cs" "$src/Recovery.cs" "$src/Catalog.cs" "$src/Client.cs" "$src/Misc.cs" "$src/Extras.cs" "/resource:$src/Journal.txt,Journal.txt" "$src/Live.cs" "$src/Bridge.cs" "$src/Version.cs"
+dotnet $csc @common @refs /t:winexe "/out:$out/miaomiaoSilkSong.exe" "/win32icon:$src/SilkLoom.ico" "/resource:$src/Main.xaml,Main.xaml" "$src/Save.cs" "$src/Recovery.cs" "$src/Catalog.cs" "$src/Client.cs" "$src/Misc.cs" "$src/Extras.cs" "/resource:$src/Journal.txt,Journal.txt" "/resource:$src/Collections.txt,Collections.txt" "$src/Live.cs" "$src/Bridge.cs" "$src/Version.cs"
 if ($LASTEXITCODE) {throw 'Client build failed'}
 $manual = [string]::Concat([char[]](0x4f7f,0x7528,0x8bf4,0x660e)) + '.txt'
 Copy-Item -LiteralPath (Join-Path $src '../README.md') -Destination (Join-Path $out $manual)

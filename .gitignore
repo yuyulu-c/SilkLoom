@@ -1,5 +1,6 @@
 # Client and optional plugin build output
 /SilkLoom/
+/miaomiaoSilkSong/
 /dist/
 /artifacts/
 **/bin/

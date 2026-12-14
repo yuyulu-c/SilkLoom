@@ -1,0 +1,174 @@
+Fish|Reelbug Angel|天使鳍
+Fish|Reelbug Blue Jelly|生质异化的凝胶
+Fish|Reelbug Blue Prawn|生质异化的斯奎布幼虫
+Fish|Reelbug Blue Tock|水啄虫
+Fish|Reelbug Bone Basic|髓丘虫
+Fish|Reelbug Bone Urchin|斯库克林
+Fish|Reelbug Bone Worm Tiny|恰斯克
+Fish|Reelbug Bone Worm|博恩
+Fish|Reelbug Cauldron Bug|斯梅格
+Fish|Reelbug Chunky|斯奎霸
+Fish|Reelbug Cloverleaf|绿叶虫
+Fish|Reelbug Coralnut|硬壳海胆
+Fish|Reelbug Cucumber|丘贡
+Fish|Reelbug Deep Fly|贵妇纱虫
+Fish|Reelbug Deep Jelly|生质埃拉
+Fish|Reelbug Deep Worm|生质虫
+Fish|Reelbug Dragonfly|潘德拉幼虫
+Fish|Reelbug Flit|飞鳞
+Fish|Reelbug Gold Spindle|镀金纺鳍
+Fish|Reelbug Goldsack|金囊虫
+Fish|Reelbug Gourd|戈拉格
+Fish|Reelbug Grand Iceflake|巨型涅米奈特
+Fish|Reelbug Grand Jelly|巨型海凝胶
+Fish|Reelbug Greyrag|破布虫
+Fish|Reelbug Hermit Basic|壳隐士
+Fish|Reelbug Hermit Pod|荚隐士
+Fish|Reelbug Hermit Point|锥隐士
+Fish|Reelbug Iceflake|涅米奈特
+Fish|Reelbug Iceshard|奥卡拉卡拉
+Fish|Reelbug Jelly|海凝胶
+Fish|Reelbug Kelp Jelly|劳玛
+Fish|Reelbug Kite|曼达拉
+Fish|Reelbug Long Kite|芙露虫
+Fish|Reelbug Mosquito Larva|沼栖飞蚋幼虫
+Fish|Reelbug Mosquito Spit Larva|酸涎飞蚋幼虫
+Fish|Reelbug Moss|苔蒲虫
+Fish|Reelbug Muckbaby|沼蛆幼虫
+Fish|Reelbug Mucklip|泥唇虫
+Fish|Reelbug Pondskater|滑水者幼虫
+Fish|Reelbug Prawn Baby|斯奎布幼虫
+Fish|Reelbug Red Crab|绯红格伦迪斯
+Fish|Reelbug Redleaf|灰叶虫
+Fish|Reelbug Redwing|白翼虫
+Fish|Reelbug Rock Glow|宝甲虫
+Fish|Reelbug Rock|熔甲虫
+Fish|Reelbug Sail|萨罗尼亚
+Fish|Reelbug Scuttler|疾走虫
+Fish|Reelbug Sea Crab|海洋克里格
+Fish|Reelbug Sea Slug|黏液虫
+Fish|Reelbug Seahorse|索莎
+Fish|Reelbug Servitor|仆从利斯
+Fish|Reelbug Shardswimmer|碎甲鳍
+Fish|Reelbug Spindle|纺鳍
+Fish|Reelbug Stick Insect|水生碎裂者
+Fish|Reelbug Swamp Worm|莫格
+Fish|Reelbug Tar Slug|熔岩蛞蝓幼虫
+Fish|Reelbug Urchin|盐海胆
+Fish|Reelbug White Flit|芙蕾
+Fish|Reelbug Wispcroak|乌格利
+Fish|Reelbug Worm|莉德拉
+Memory|Clover Heart|双生之心
+Memory|Coral Heart|硬壳之心
+Memory|Crowman Memento|鸦虫忆痕
+Memory|Flower Heart|花粉之心
+Memory|Grey Memento|灰色忆痕
+Memory|Hunter Heart|猎手之心
+Memory|Hunter Memento|猎人忆痕
+Memory|Memento Garmond|英雄忆痕
+Memory|Memento Seth|守卫者忆痕
+Memory|Memento Surface|地表忆痕
+Memory|Reelbug Memento|捕捞者忆痕
+Memory|Sprintmaster Memento|飞毛腿忆痕
+Wish|A Pinsmiths Tools|针匠秘油
+Wish|Ant Trapper|隐秘猎手
+Wish|Bay Donation 1|济困扶危
+Wish|Bay Donation 2|重建海湾
+Wish|Bay Final Treasure 2|悲恸之海
+Wish|Bay Final Treasure Final|悲恸之海
+Wish|Bay Final Treasure Pre|悲恸之海
+Wish|Bay Final Treasure|悲恸之海
+Wish|Bay Gull Eggs|格罗尔蛋采集
+Wish|Bay Linecaster|捕捞者仪式
+Wish|Beastfly Hunt|残暴的兽蝇
+Wish|Belltown House Mid|钟心荣光
+Wish|Belltown House Start|重振钟心镇
+Wish|Brolly Get|柔韧棘芯
+Wish|Broodmother Hunt|哀嚎母体
+Wish|Building Materials (Bridge)|救命桥
+Wish|Building Materials (Statue)|希望丰碑
+Wish|Building Materials|骸底修缮
+Wish|Courier Bay Access Pre|失落之海
+Wish|Courier Bay Access Pt2|失落之海
+Wish|Courier Bay Access|失落之海
+Wish|Courier Delivery Bay|纺络湾补给
+Wish|Courier Delivery Bonebottom|骸底镇补给
+Wish|Courier Delivery Dustpens Slave|女王之卵
+Wish|Courier Delivery Fixer|幸存者营地补给
+Wish|Courier Delivery Fleatopia|蚤托邦补给
+Wish|Courier Delivery Mask Maker|液状漆
+Wish|Courier Delivery Pilgrims Rest|朝圣者憩所补给
+Wish|Courier Delivery Songclave|圣歌盟地补给
+Wish|Crow Feathers Pre|清剿鸦虫
+Wish|Crow Feathers|清剿鸦虫
+Wish|Destroy Thread Cores|暗蚀之心
+Wish|Doctor Curse Cure|寄生手术
+Wish|Extractor Blue Worms|高阶炼金
+Wish|Extractor Blue|炼金助手
+Wish|Fine Pins|精制刺针
+Wish|Flea Games Pre|终幕狂欢
+Wish|Flea Games|终幕狂欢
+Wish|Garmond Black Threaded|英雄的呼唤
+Wish|Giant Gull Hunt Pre|贪食者阿伯沙姆
+Wish|Giant Gull Hunt|贪食者阿伯沙姆
+Wish|Great Gourmand|纺络珍馐
+Wish|Huntress Quest Runt|遗孤盛宴
+Wish|Huntress Quest|育巢盛宴
+Wish|Journal|纺络虫族图鉴
+Wish|Mossberry Collection 1|莓果采集
+Wish|Mossberry Collection Pre|莓果采集
+Wish|Mr Mushroom|时代的终结
+Wish|Obtain Lightning Shield|漂流之虫
+Wish|Pilgrim Rags|朝圣者的衣装
+Wish|Pinstress Battle Pre|针锋对决
+Wish|Pinstress Battle|针锋对决
+Wish|Retrieve Fishing Hooks|取回斯奎布拟饵
+Wish|Roach Killing|蟑螂内脏
+Wish|Rock Rollers|爆燃燧甲虫
+Wish|Save City Merchant Bridge|再寻商人
+Wish|Save City Merchant|失踪商人
+Wish|Save Courier Short|失踪送货员
+Wish|Save Courier Tall|寻虫启事
+Wish|Save Sherma|愈伤良方
+Wish|Save the Fleas Pre|迷途跳蚤
+Wish|Save the Fleas|迷途跳蚤
+Wish|Shakra Final Quest|终迹
+Wish|Shell Flowers|花芯仪式
+Wish|Shiny Bell Goomba|银光铃铛
+Wish|Skull King|暴君讨伐
+Wish|Song Knight|最终会面
+Wish|Song Pilgrim Cloaks|圣咏披风
+Wish|Songclave Donation 1|建设圣歌盟地
+Wish|Songclave Donation 2|巩固圣歌盟地
+Wish|Soul Snare Pre|灵丝与灵魂
+Wish|Soul Snare|灵丝与灵魂
+Wish|Sprintmaster Pre|纺络竞速冠军
+Wish|Sprintmaster Race|纺络竞速冠军
+Wish|Steel Sentinel Pt2|失踪侍从
+Wish|Steel Sentinel|失踪侍从
+Wish|Tormented Trobbio|苦痛巡礼
+Wish|Wood Witch Curse|重生仪式
+Relic|Ancient Egg Abyss Middle|古老之卵
+Relic|Bone Record Bay Fort|骨卷轴 · 海湾堡垒
+Relic|Bone Record Bone_East_14|骨卷轴 · 东部
+Relic|Bone Record Greymoor_flooded_corridor|骨卷轴 · 灰沼
+Relic|Bone Record Understore_Map_Room|骨卷轴 · 底层地图室
+Relic|Bone Record Wisp Top|骨卷轴 · 顶层
+Music|Librarian Melody Cylinder|音乐 · 管理员的圣歌
+Music|Psalm Cylinder Bay Kelp Caves|音乐 · 远航者船歌
+Music|Psalm Cylinder Grindle|音乐 · 救赎篇
+Music|Psalm Cylinder Hang|音乐 · 升天篇
+Music|Psalm Cylinder Librarian|音乐 · 圣咏团颂歌
+Music|Psalm Cylinder Library Roof|音乐 · 侍奉布道
+Music|Psalm Cylinder Ward|音乐 · 最后的手术
+Relic|Seal Chit Aspid_01|圣咏诫律 · 阿司匹德
+Relic|Seal Chit Bay Mansion Basement|圣咏诫律 · 海湾地窖
+Relic|Seal Chit City Merchant|圣咏诫律 · 商人
+Relic|Seal Chit Silk Siphon|圣咏诫律 · 丝流
+Relic|Seal Chit Ward Corpse|圣咏诫律 · 白愈厅
+Relic|Weaver Record Conductor|符文竖琴 · 指挥家
+Relic|Weaver Record Sprint_Challenge|符文竖琴 · 竞速
+Relic|Weaver Record Weave_08|符文竖琴 · 编织者
+Relic|Weaver Totem Bonetown_upper_room|编织者雕像 · 骸底镇
+Relic|Weaver Totem Slab_Bottom|编织者雕像 · 牢狱
+Relic|Weaver Totem Witch|编织者雕像 · 女巫

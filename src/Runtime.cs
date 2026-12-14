@@ -16,7 +16,7 @@ public sealed partial class Keeper {
     readonly List<Collider2D> suppressed=new List<Collider2D>();
     float oldGravity;
     ShellShard[] drops=new ShellShard[0];
-    bool magnet;
+    bool magnet,jump;
     string effectsToken;
     static readonly FieldInfo SaveDir=typeof(DesktopPlatform).GetField("saveDirPath",BindingFlags.Instance|BindingFlags.NonPublic|BindingFlags.Public);
     void StopGhost() {
@@ -55,7 +55,7 @@ public sealed partial class Keeper {
             if(string.IsNullOrEmpty(folder)) return;
             root=Bridge.DirectoryFor(folder,pd.profileID);
             owner=pd;slot=pd.profileID;token=Guid.NewGuid().ToString("N");
-            ack=message="";magnet=false;nextPoll=0;
+            ack=message="";magnet=jump=false;nextPoll=0;
         }
         string room=SceneManager.GetActiveScene().name;
         if(scene!=room || !h || ghost && ghost!=h.Body || gm.IsInSceneTransition) StopGhost();
@@ -64,13 +64,20 @@ public sealed partial class Keeper {
             if(Time.unscaledTime>deadline) {pending=null;message="等待场景超时，未调整坐标";}
             else if(play && scene==pending) {Move(h.Body,goal);pending=null;message="传送完成";}
         }
+        if(play && Keyboard.current!=null && Keyboard.current.f7Key.wasPressedThisFrame) {
+            try {
+                Extras.SetJump(root,!Extras.Jump(root));
+                nextPoll=0;
+            } catch(IOException ex){Logger.LogWarning(ex.Message);}
+        }
         if(Time.unscaledTime>=nextPoll) {
             nextPoll=Time.unscaledTime+.25f;
             try {
                 options=Extras.Read(root);
+                jump=Extras.Jump(root);
                 AudioTick(options.Quiet);
                 if(effectsToken!=token) {
-                    Bridge.Write(root,"effects",token,failure);
+                    Bridge.Write(root,"effects",token,failure,"1.1.0");
                     effectsToken=token;
                 }
                 var setting=Bridge.Read(root,"magnet");
