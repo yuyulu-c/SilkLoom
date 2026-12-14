@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using BepInEx;
 using UnityEngine;
 
-[BepInPlugin("local.silkloom.keeper","SilkLoom Keeper","1.0.0")]
+[BepInPlugin("local.silkloom.keeper","miaomiaoSilkSong Keeper","1.1.0")]
 [BepInProcess("Hollow Knight Silksong.exe")]
 public sealed partial class Keeper : BaseUnityPlugin {
     PlayerData session;

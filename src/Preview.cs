@@ -20,7 +20,7 @@ public class Preview {
         var png=new PngBitmapEncoder();
         png.Frames.Add(BitmapFrame.Create(bitmap));
         using(var output=File.Create(filename+".png"))png.Save(output);
-        Console.WriteLine(((TextBlock)w.FindName("Title")).Text+" "+((TextBlock)w.FindName("Status")).Text);
+        Console.WriteLine(filename+" "+((TextBlock)w.FindName("Status")).Text);
     }
     void Click(string name,int id) {
         var btn=(ButtonBase)((Panel)w.FindName(name)).Children[id];
@@ -40,7 +40,7 @@ public class Preview {
     if(!((Button)w.FindName("Apply")).IsEnabled) throw new Exception("Toggle failed");
     Render("SilkLoom/src/Change",825,495);
     Click("Tabs",4);
-    ((Button)w.FindName("Detect")).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+
     Console.WriteLine(((TextBlock)w.FindName("Connection")).Text);
     Render("SilkLoom/src/Detect",850,560);
     Console.WriteLine(string.Join("/",((ComboBox)w.FindName("Fonts")).Items.Cast<object>()));
@@ -54,6 +54,7 @@ public class Preview {
     Click("Tabs",4);
     void Poll()=>typeof(Client).GetMethod("Poll",access).Invoke(c,null);
     void State(string ack)=>Bridge.Write(test,"state","session",DateTime.UtcNow.Ticks.ToString(),"Test_Room","12","35","left1","0","1",ack,"OK","1");
+    Bridge.Write(test,"effects","session","","1.1.0");
     State("");Poll();
     Press((Button)w.FindName("Mark"));
     Press((Button)w.FindName("Mark"));
@@ -77,6 +78,25 @@ public class Preview {
         Click("Tabs",1);
         Render("SilkLoom/src/MiSans",850,560);
     }
+    Click("Tabs",5);
+    Render("SilkLoom/src/Misc",870,630);
+    var jump=(CheckBox)w.FindName("Jump");
+    jump.IsChecked=true;Press(jump);
+    if(!Extras.Jump(test))throw new Exception("jump not saved");
+    Extras.SetJump(test,false);Poll();
+    if(jump.IsChecked!=false)throw new Exception("jump not synced");
+    ((TextBox)w.FindName("Speed")).Text="1.75";
+    Press((Button)w.FindName("SaveExtras"));
+    if(Extras.Read(test).Speed!=1.75f)throw new Exception("speed");
+    var records=(Panel)w.FindName("Records");
+    if(records.Children.Count!=8)throw new Exception("groups");
+    Press((Button)((Panel)records.Children[0]).Children[1]);
+    if(((Panel)records.Children[1]).Children.Count!=265)throw new Exception("journal");
+    Press((Button)((Panel)records.Children[0]).Children[1]);
+    if(records.Children[1].Visibility!=Visibility.Collapsed)throw new Exception("collapse");
+    ((TextBox)w.FindName("Search")).Text="音乐图鉴";
+    if(((Panel)records.Children[1]).Children.Count!=7)throw new Exception("music");
+    Render("SilkLoom/src/Music",830,660);
     Console.WriteLine("PASS magnet / 2 marks / warp / ACK / ghost / drawer");
  }
 }

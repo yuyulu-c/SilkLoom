@@ -28,9 +28,9 @@ public sealed partial class Client {
     int AddCount=>pins.Count(i=>!save.Active(i));
     int RemoveCount=>Item.All.Count(i=>save.Active(i) && !pins.Contains(i));
     bool Dirty=>save!=null && (grants.Any() || AddCount+RemoveCount>0);
-    bool Confirm(string message)=>MessageBox.Show(w,message,"SilkLoom",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes;
-    bool Leave()=>!Dirty || Confirm("放弃尚未应用的选择？");
-    void Warn(Exception e)=>MessageBox.Show(w,e.Message,"SilkLoom",MessageBoxButton.OK,MessageBoxImage.Warning);
+    bool Confirm(string message)=>MessageBox.Show(w,message,"miaomiaoSilkSong（妙妙丝之鸽）",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes;
+    bool Leave()=>!(Dirty || extraDirty) || Confirm("放弃尚未应用的选择？");
+    void Warn(Exception e)=>MessageBox.Show(w,e.Message,"miaomiaoSilkSong（妙妙丝之鸽）",MessageBoxButton.OK,MessageBoxImage.Warning);
     static string Filename(string dir,int slot)=>Path.Combine(dir,"user"+slot+".dat");
     static bool HasSave(string dir)=>Enumerable.Range(1,4).Any(i=>File.Exists(Filename(dir,i)) ||
         Directory.Exists(Path.Combine(dir,"Restore_Points"+i)) || File.Exists(Filename(dir,i)+".bak1") ||
@@ -48,7 +48,7 @@ public sealed partial class Client {
         w.Height=Math.Min(w.Height,SystemParameters.WorkArea.Height-16);
         w.Closing+=(o,e)=>e.Cancel=!Leave();
         Btn("Apply").Click+=(o,e)=>Apply();
-        Btn("History").Click+=(o,e)=>Restore();
+        Btn("History").Click+=(o,e)=>{Slide(false);Restore();};
         Btn("Revive").Click+=(o,e)=>Recover();
         Btn("Reset").Click+=(o,e)=>Reset();
         Btn("Refresh").Click+=(o,e)=>{ if(Leave()) Load(folder,save?.Slot??0); };
@@ -74,12 +74,13 @@ public sealed partial class Client {
         Btn("CancelSearch").Click+=(o,e)=>Search.Clear();
         Search.TextChanged+=(o,e)=>SearchChanged();
         Filter.SelectionChanged+=(o,e)=>Draw();
-        foreach(string name in new[]{"获取纹章","获取护符","免槽常驻","获取能力","局内控制"}) {
+        foreach(string name in new[]{"获取纹章","获取护符","免槽常驻","获取能力","局内控制","杂项"}) {
             var tabs=Get<UniformGrid>("Tabs"); int id=tabs.Children.Count;
             var b=new Button{Content=name,FontWeight=FontWeights.SemiBold};
             b.Click+=(o,e)=>Page(id);
             tabs.Children.Add(b);
         }
+        SetupMisc();
         SetupLive();
         Load(start??Accounts().FirstOrDefault()??Root,0);
         Page(page);
@@ -116,13 +117,14 @@ public sealed partial class Client {
             b.Click+=(o,e)=>{ if(!current && Leave()) Load(dir,n); Slide(false); };
             slots.Children.Add(b);
         }
-        Txt("Title").Text=save==null?"选择存档目录":"存档 "+save.Slot+"   /   装备与能力";
+
         Txt("Status").ToolTip=null;
-        var owned=Item.All.Where(x=>save!=null && save.Owned(x)).ToArray();
-        Txt("Meta").Text=save==null?"未找到可用的 PC 存档":$"v{save.Version}    ·    纹章阶段 {owned.Count(x=>x.Crest)}    ·    护符 {owned.Count(x=>!x.Crest && !x.Ability)}    ·    能力 {owned.Count(x=>x.Ability)}";
+
+
         Txt("Empty").ToolTip=error;
         Btn("History").IsEnabled=save!=null;
         LoadLive();
+        LoadExtras();
         Reset();
     }
     void Reset() {
@@ -175,6 +177,7 @@ public sealed partial class Client {
         Txt("Hint").Visibility=Search.Text.Length==0?Visibility.Visible:Visibility.Hidden;
         Btn("CancelSearch").Visibility=Search.Text.Length>0?Visibility.Visible:Visibility.Collapsed;
         if(page==4) { RenderPoints();return; }
+        if(page==5) { DrawJournal();return; }
         var rows=Get<UniformGrid>("Rows"); rows.Children.Clear();
         bool virtualTile=page==1 && virtualSearch && (Filter.SelectedItem as string=="全部" || Filter.SelectedItem as string=="虚拟");
         if(virtualTile) rows.Children.Add(Get<CheckBox>("Magnet"));
@@ -205,8 +208,8 @@ public sealed partial class Client {
             };
             rows.Children.Add(box);
         }
-        Txt("Section").Text=new[]{"纹章与进化阶段","常规护符与工具","蓝色与黄色护符   /   不占装备槽","移动能力、技艺、丝技能与投线器鱼饵"}[page];
-        Txt("Count").Text=rows.Children.Count+" 项";
+
+
         Txt("Empty").Text=rows.Children.Count!=0?"":save==null?"未读取到存档\n"+Txt("Empty").ToolTip:"没有符合条件的项目";
         Txt("Status").Text=save==null?folder:Dirty && Save.Running?"游戏正在运行，请退出后刷新":"";
         Btn("Apply").Content=save==null?"应用":"应用到存档 "+save.Slot;
@@ -218,6 +221,7 @@ public sealed partial class Client {
     }
     void Apply() {
         try {
+            if(extraDirty){Warn(new InvalidOperationException("请先在杂项页保存设置。"));return;}
             var output=save.Plan(grants,pins);
             string Describe(IEnumerable<Item> items) {
                 var names=items.Select(i=>i.Label).ToArray();
@@ -242,7 +246,7 @@ public sealed partial class Client {
     }
     void Recover() {
         if(!Leave()) return;
-        var dialog=new Window{Title="SilkLoom  /  钢魂恢复",Owner=w,Width=684,Height=462,
+        var dialog=new Window{Title="妙妙丝之鸽  /  钢魂恢复",Owner=w,Width=684,Height=462,
             MinWidth=565,MinHeight=390,WindowStartupLocation=WindowStartupLocation.CenterOwner,FontFamily=w.FontFamily,FontSize=14,Background=Color("#FFF6FA")};
         var panel=new DockPanel{Margin=new Thickness(22)};
         dialog.Content=panel;
@@ -291,16 +295,17 @@ public sealed partial class Client {
                 var path=plan.Restore(choice);
                 dialog.Close();
                 Load(folder,plan.Slot);
-                MessageBox.Show(w,"存档 "+plan.Slot+" 已恢复为钢魂模式并通过校验。"+(path==null?"":"\n原档备份："+path),"SilkLoom");
+                MessageBox.Show(w,"存档 "+plan.Slot+" 已恢复为钢魂模式并通过校验。"+(path==null?"":"\n原档备份："+path),"miaomiaoSilkSong（妙妙丝之鸽）");
             } catch(Exception ex) { MessageBox.Show(dialog,ex.Message,"恢复未完成"); }
         };
         dialog.ShowDialog();
     }
     void Restore() {
+        if(!Leave())return;
         try {
             var folder=save.BackupPath;
             var backups=Directory.Exists(folder)?Directory.GetFiles(folder,"*.dat").OrderByDescending(x=>x).ToArray():new string[0];
-            if(backups.Length==0) {MessageBox.Show(w,"此存档还没有 SilkLoom 备份。","备份与恢复");return;}
+            if(backups.Length==0) {MessageBox.Show(w,"此存档还没有备份。","备份与恢复");return;}
             var dialog=new Window {Title="存档 "+save.Slot+"   /   备份与恢复",Owner=w,Width=465,Height=335,WindowStartupLocation=WindowStartupLocation.CenterOwner,FontFamily=w.FontFamily,FontSize=14};
             var panel=new DockPanel{Margin=new Thickness(18)};
             var ok=new Button {Content="恢复所选备份",Padding=new Thickness(10),Margin=new Thickness(0,12,0,0),IsDefault=true};
@@ -318,6 +323,6 @@ public sealed partial class Client {
             var app=new Application();
             var ui=new Client();
             app.Run(ui.w);
-        } catch(Exception e) { MessageBox.Show(e.GetBaseException().Message,"SilkLoom"); }
+        } catch(Exception e) { MessageBox.Show(e.GetBaseException().Message,"miaomiaoSilkSong（妙妙丝之鸽）"); }
     }
 }

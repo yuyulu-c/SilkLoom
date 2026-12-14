@@ -15,7 +15,7 @@ public sealed partial class Client {
         var home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SilkLoom");
         var mi=Fonts.SystemFontFamilies.FirstOrDefault(f=>f.FamilyNames.Values.Any(n=>n=="MiSans" || n=="MiSans Regular" || n=="MiSans 常规"));
         var pixel=w.FontFamily;
-        menu.ItemsSource=new[]{"像素字体",mi!=null?"MiSans（常规）":"MiSans（未安装，回退雅黑）","微软雅黑"};
+        menu.ItemsSource=new[]{"常规字体","MiSans字体","微软雅黑"};
         int selected=0;
         try {int.TryParse(Bridge.Read(home,"font").FirstOrDefault(),out selected);} catch(IOException){} catch(UnauthorizedAccessException){}
         void ApplyFont(int id) {
@@ -76,7 +76,7 @@ public sealed partial class Client {
         Get<DockPanel>("Inventory").Children.Remove(magnet);
         magnet.Visibility=Visibility.Visible;
         SetupFonts();
-        Btn("Detect").Click+=(s,e)=>{ nextCheck=DateTime.MinValue; Poll(); Txt("Result").Text="手动检测时间  "+DateTime.Now.ToString("HH:mm:ss"); };
+        Btn("Detect").Click+=(s,e)=>DetectGame();
         Btn("OpenSlots").Click+=(s,e)=>Slide(true);
         Btn("CloseSlots").Click+=(s,e)=>Slide(false);
         Get<Border>("Scrim").MouseDown+=(s,e)=>Slide(false);
@@ -111,13 +111,17 @@ public sealed partial class Client {
     }
     void ShowPane() {
         bool rt=page==4;
-        Get<DockPanel>("Inventory").Visibility=Get<DockPanel>("ToolsBar").Visibility=rt?Visibility.Collapsed:Visibility.Visible;
+        Get<DockPanel>("Inventory").Visibility=page>=4?Visibility.Collapsed:Visibility.Visible;
+        Get<ScrollViewer>("MiscPane").Visibility=page==5?Visibility.Visible:Visibility.Collapsed;
+        Txt("Connection").Visibility=rt?Visibility.Visible:Visibility.Collapsed;
         Get<DockPanel>("LivePane").Visibility=rt?Visibility.Visible:Visibility.Collapsed;
-        Get<Border>("Footer").Visibility=rt?Visibility.Collapsed:Visibility.Visible;
+        Get<Border>("Footer").Visibility=page>=4?Visibility.Collapsed:Visibility.Visible;
         Btn("Detect").Visibility=rt?Visibility.Visible:Visibility.Collapsed;
-        foreach(var b in new[]{Btn("Apply"),Btn("Reset"),Btn("All"),Btn("Clear")}) b.Visibility=rt?Visibility.Collapsed:Visibility.Visible;
-        Filter.Visibility=rt?Visibility.Collapsed:Visibility.Visible;
+        foreach(var b in new[]{Btn("Apply"),Btn("Reset"),Btn("All"),Btn("Clear")}) b.Visibility=page>=4?Visibility.Collapsed:Visibility.Visible;
+        Filter.Visibility=page>=4?Visibility.Collapsed:Visibility.Visible;
 
+        if(page==5)ExtraStatus(online);
+        if(rt) Poll();
         var body=Get<Grid>("Body");
         var duration=TimeSpan.FromMilliseconds(195);
         body.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(.27,1,duration));
@@ -129,7 +133,8 @@ public sealed partial class Client {
         if(q.Length>0) {
             if(q=="设置" || q=="字体" || q=="存档" || q.Contains("钢魂") || q.Contains("碎档")) Slide(true);
             int next=page;
-            if(new[]{"检测连接","传送","无实体","碰撞","局内","传送点"}.Any(k=>k.Contains(q)))next=4;
+            if(new[]{"无敌","检测连接","传送","无实体","碰撞","局内","传送点"}.Any(k=>k.Contains(q)))next=4;
+            else if(MiscTerms.Any(k=>q.Length>=2 && k.Contains(q)) || Journal.Entries.Any(j=>j.Match(q)) && !Item.All.Any(MatchesText))next=5;
             else if(virtualSearch) next=1;
             else if(q=="常驻"||q=="免槽"||q=="永久") {Page(2);return;}
             else if(q=="纹章"||q=="护符"||q=="能力") {Page(q=="纹章"?0:q=="能力"?3:1);return;}
@@ -164,15 +169,20 @@ public sealed partial class Client {
             reason=Diagnose();
             nextCheck=DateTime.UtcNow.AddSeconds(3);
         }
-        Txt("Connection").Text=ok?"插件已连接  ·  "+live[2]:page==4?reason:"局内插件未连接";
+        Txt("Connection").Text=ok?"插件已连接  ·  "+live[2]:reason;
+        if(page==5) ExtraStatus(ok);
         Txt("LiveStatus").Text=ok?live[2]+"    "+live[3]+", "+live[4]+(live[7]=="1"?"":"    等待恢复操作"):advice;
         Txt("MagnetState").Text=ok?(live[10]=="1"?"游戏内已启用":"游戏内已关闭"):(Get<CheckBox>("Magnet").IsChecked==true?"已启用":"已关闭")+"  ·  等待插件连接";
-        Btn("Ghost").Content=ok && live[6]=="1"?"关闭无实体":"开启无实体";
+        Btn("Ghost").Content=ok && live[6]=="1"?"关闭无敌穿墙":"开启无敌穿墙";
         if(waiting!=null && ok && live[8]==waiting) {
             Txt("Result").Text=live[9]; if(live[9]!="正在切换场景")waiting=null;
         }
         if(waiting!=null && (DateTime.UtcNow-sent).TotalSeconds>43) {waiting=null;Txt("Result").Text="未收到回执，请核对游戏状态。";}
         Btn("Ghost").IsEnabled=ok && waiting==null;
+        if(ok && page==4 && live[6]!="1") {
+            string status=PluginStatus();
+            if(status!="已连接") {Btn("Ghost").IsEnabled=false;Txt("LiveStatus").Text=status;}
+        }
         Btn("Mark").IsEnabled=ok && live[7]=="1";
         if((prev!=online || cachedConnection!=ok) && page==4)RenderPoints();
         cachedConnection=ok;
