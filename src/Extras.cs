@@ -33,4 +33,23 @@ internal sealed class Extras {
         return (int)Math.Min((long)amount*factor,int.MaxValue-Math.Max(balance,0));
     }
     internal int Damage(int n)=>One && n>1?1:n;
+    internal static bool AssistCatch(string action)=>action=="Flip" || action=="Plop" || action=="Flop" || action=="Roll" || action=="Coral";
+    internal static float BiteDelay(float original)=>Math.Min(.35f,original);
+    internal static float HookWindow(float original)=>Math.Max(3f,original);
+}
+
+internal sealed class LocketRetry {
+    object source;
+    float last;
+    int misses;
+    internal void Reset() { source=null;misses=0; }
+    internal bool Allow(object action,float now,bool ordinary) {
+        if(action!=source || now-last>4f)misses=0;
+        source=action;
+        last=now;
+        misses=Math.Min(3,misses+1);
+        if(misses<3 || !ordinary)return false;
+        Reset();
+        return true;
+    }
 }

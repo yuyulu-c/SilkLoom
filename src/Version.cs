@@ -1,5 +1,5 @@
-[assembly:System.Reflection.AssemblyVersion("1.1.2.0")]
-[assembly:System.Reflection.AssemblyFileVersion("1.1.2.0")]
-[assembly:System.Reflection.AssemblyInformationalVersion("1.1.2")]
+[assembly:System.Reflection.AssemblyVersion("1.1.3.0")]
+[assembly:System.Reflection.AssemblyFileVersion("1.1.3.0")]
+[assembly:System.Reflection.AssemblyInformationalVersion("1.1.3")]
 [assembly:System.Reflection.AssemblyCompany("叶了个子 & chatgpt astra6.3")]
 [assembly:System.Reflection.AssemblyProduct("miaomiaoSilkSong（妙妙丝之鸽）")]

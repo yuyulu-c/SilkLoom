@@ -63,6 +63,34 @@ public class Preview {
     State(itemRequest[1]);Poll();
     if(((Button)w.FindName("Reset")).IsEnabled || ((CheckBox)((Panel)w.FindName("Rows")).Children[0]).IsChecked!=true)
         throw new Exception("pin ACK");
+    Click("Tabs",1);
+    ((TextBox)w.FindName("Search")).Text="罗盘";
+    CheckBox FirstRow()=> (CheckBox)((Panel)w.FindName("Rows")).Children[0];
+    if(!FirstRow().IsEnabled || FirstRow().IsChecked!=true)throw new Exception("cannot remove a pinned tool");
+    Click("Rows",0);
+    if(FirstRow().IsChecked!=false || !((Button)w.FindName("Apply")).IsEnabled)throw new Exception("cannot revoke");
+    Click("Rows",0);
+    if(((Button)w.FindName("Reset")).IsEnabled)throw new Exception("pin was lost on undo");
+    Click("Rows",0);
+    string[] EquipmentCommand()=>(string[])typeof(Client).GetMethod("EquipmentCommand",access).Invoke(c,null);
+    Send(EquipmentCommand());
+    var revoke=Bridge.Read(test,"request");
+    if(revoke.Length!=8 || revoke[6]!="Compass" || revoke[7]!="Compass")throw new Exception("revoke request");
+    progress.Pinned.Clear();
+    State(revoke[1]);Poll();
+    if(FirstRow().IsChecked!=false || ((Button)w.FindName("Reset")).IsEnabled)throw new Exception("revoke sync");
+    var line=Item.All.First(i=>i.Id=="Linecaster");
+    progress.Owned.UnionWith(Item.DependingOn(line));
+    State("");Poll();
+    ((TextBox)w.FindName("Search")).Text="Linecaster";
+    Click("Rows",0);
+    if(EquipmentCommand()[4].Split(',').Length!=3)throw new Exception("missing lure removals");
+    Click("Rows",0);
+    if(((Button)w.FindName("Reset")).IsEnabled)throw new Exception("lure undo");
+    progress.Owned.Clear();
+    State("");Poll();
+    Console.WriteLine("PASS simulated online revoke / unpin / ACK / undo dependencies");
+    ((TextBox)w.FindName("Search")).Clear();
     Click("Tabs",4);
 
     Console.WriteLine(((TextBlock)w.FindName("Connection")).Text);

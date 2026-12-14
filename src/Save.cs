@@ -87,19 +87,54 @@ public sealed partial class Save {
         return i.Passive && d!=null && (string)d["EquippedTool"]==i.Id;
     }
     public static IEnumerable<Item> Expand(IEnumerable<Item> requested)=>Item.Expand(requested);
-    public byte[] Plan(IEnumerable<Item> grants,HashSet<Item> active) {
+    public byte[] Plan(IEnumerable<Item> grants,HashSet<Item> active,IEnumerable<Item> revokes=null) {
         if(Mode==2) throw new InvalidOperationException("请先使用钢魂恢复。");
         if(active.Any(i=>!i.Passive)) throw new InvalidDataException("仅限蓝色和黄色护符。");
         var p=(Obj)((Obj)json.DeserializeObject(raw))["playerData"];
         var tools=Read(p,"Tools"); var crests=Read(p,"ToolEquips");
         var extra=Read(p,"ExtraToolEquips"); var drinks=Read(p,"ToolLiquids");
-        var keys=new List<string>{"ToolEquips","Tools","ExtraToolEquips","ToolLiquids","CurrentCrestID","upgradedSeafarerCrest"};
+        var keys=new HashSet<string>{"ToolEquips","Tools","ExtraToolEquips","ToolLiquids","CurrentCrestID","upgradedSeafarerCrest"};
+        var remove=new HashSet<Item>(revokes??Enumerable.Empty<Item>());
+        var acquire=Expand(grants.Concat(active.Where(x=>!Active(x)))).ToArray();
+        if(remove.Overlaps(active) || remove.Any(i=>!Supported(i)))throw new InvalidDataException("收回项不可用或仍在常驻。");
+        var fallback=Item.CheckRemoval(remove,acquire,Owned,(string)p["CurrentCrestID"]);
+        if(remove.Any(i=>i.Crest) && p.ContainsKey("IsCurrentCrestTemp") && Equals(p["IsCurrentCrestTemp"],true))
+            throw new InvalidOperationException("临时配装中不能收回纹章。");
+        p["CurrentCrestID"]=fallback;
+        if(p.ContainsKey("PreviousCrestID") && remove.Any(i=>i.Crest && Equals(p["PreviousCrestID"],i.Id))) {
+            p["PreviousCrestID"]=fallback;
+            keys.Add("PreviousCrestID");
+        }
+        // Clear only the equipment reference. Slot locks and unlock progress belong to the save.
+        void Unequip(string id) {
+            var slots=crests.Select(Data).Where(d=>d.ContainsKey("Slots") && d["Slots"]!=null)
+                .SelectMany(d=>((object[])d["Slots"]).Cast<Obj>()).Concat(extra.Where(e=>Name(e)=="Defend1" || Name(e)=="Explore1").Select(Data));
+            foreach(var slot in slots)
+                if(slot.ContainsKey("EquippedTool") && Equals(slot["EquippedTool"],id))slot["EquippedTool"]="";
+        }
+        foreach(var i in remove.Where(Owned)) {
+            if(i.Ability) {
+                keys.Add(i.Id);
+                p[i.Id]=false;
+            }
+            if(p.ContainsKey("LinecasterToolState") && Item.ResetLure(i.Id,Convert.ToInt32(p["LinecasterToolState"]))) {
+                p["LinecasterToolState"]=0;
+                keys.Add("LinecasterToolState");
+            }
+            if(i.Crest) {
+                Find(crests,i.Id)["IsUnlocked"]=false;
+                if(i.Id=="Seafarer_v2")p["upgradedSeafarerCrest"]=false;
+            } else if(i.ToolId!=null) {
+                Unequip(i.ToolId);
+                Find(tools,i.ToolId)["IsUnlocked"]=false;
+            }
+        }
         void Enable(string field) {
             if(field==null || Equals(p[field],true)) return;
             keys.Add(field);
             p[field]=true;
         }
-        foreach(var i in Expand(grants.Concat(active.Where(x=>!Active(x))))) {
+        foreach(var i in acquire) {
             if(!Supported(i)) throw new InvalidOperationException("请先在新版游戏内载入并保存此存档。");
             if(Owned(i)) continue;
             if(i.Crest) {
@@ -131,11 +166,11 @@ public sealed partial class Save {
             extra.RemoveAll(x=>Name(x)==i.Key);
             if(!active.Contains(i)) continue;
             Add(extra,i.Key,new Obj{{"EquippedTool",i.Id},{"IsUnlocked",false}});
-            // Free only matching normal slots, including other crest loadouts.
-            var slots=crests.Select(Data).Where(d=>d.ContainsKey("Slots") && d["Slots"]!=null)
-                .SelectMany(d=>((object[])d["Slots"]).Cast<Obj>()).Concat(extra.Where(e=>Name(e)=="Defend1" || Name(e)=="Explore1").Select(Data));
-            foreach(var slot in slots)
-                if(slot.ContainsKey("EquippedTool") && Equals(slot["EquippedTool"],i.Id)) slot["EquippedTool"]="";
+            Unequip(i.Id);
+        }
+        if(remove.Any(i=>i.Skill!=null) && !Item.All.Any(i=>i.Skill!=null && p.ContainsKey(i.Id) && Equals(p[i.Id],true))) {
+            p["hasSilkSpecial"]=false;
+            keys.Add("hasSilkSpecial");
         }
         ((Obj)p["Tools"])["savedData"]=tools;
         ((Obj)p["ToolEquips"])["savedData"]=crests;

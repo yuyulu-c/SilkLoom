@@ -79,24 +79,58 @@ public sealed partial class Keeper {
         if((id=="Flea Brew" || id=="Lifeblood Syringe") && !owner.ToolLiquids.Enumerate().Any(pair=>pair.Key==id))
             owner.ToolLiquids.SetData(id,new ToolItemLiquidsData.Data{RefillsLeft=20});
     }
+    void Revoke(Item i,ToolItem tool) {
+        if(i.Crest) {
+            var crest=owner.ToolEquips.GetData(i.Id);
+            crest.IsUnlocked=false;
+            owner.ToolEquips.SetData(i.Id,crest);
+            if(i.Id=="Seafarer_v2")owner.upgradedSeafarerCrest=false;
+            return;
+        }
+        if(i.Ability)flags[i.Id].SetValue(owner,false);
+        if(Item.ResetLure(i.Id,owner.LinecasterToolState))owner.LinecasterToolState=0;
+        if(i.ToolId==null)return;
+        ToolItemManager.RemoveToolFromAllCrests(tool);
+        foreach(string key in new[]{"Defend1","Explore1"})
+            if(owner.ExtraToolEquips.GetData(key).EquippedTool==i.ToolId)
+                ToolItemManager.SetExtraEquippedTool(key,string.Empty);
+        var data=owner.Tools.GetData(i.ToolId);
+        data.IsUnlocked=false;
+        owner.Tools.SetData(i.ToolId,data);
+    }
     string ApplyEquipment(string[] cmd) {
         if(ToolItemManager.IsCursed || ToolItemManager.IsInCutscene || owner.IsCurrentCrestTemp)
             return "当前为临时配装、诅咒或过场，请稍后再试。";
         var grants=ProgressReport.Items(cmd[4]);
         var add=ProgressReport.Items(cmd[5]);
         var remove=ProgressReport.Items(cmd[6]);
+        var revoke=new HashSet<Item>(ProgressReport.Items(cmd.Length==8?cmd[7]:""));
+        var acquire=Item.Expand(grants.Concat(add)).ToArray();
+        string fallback;
+        try {fallback=Item.CheckRemoval(revoke,acquire,Owns,owner.CurrentCrestID);}
+        catch(InvalidOperationException ex){return ex.Message;}
+        if(revoke.Any(i=>!Owns(i) || (i.Passive && owner.ExtraToolEquips.GetData(i.Key).EquippedTool==i.Id && !remove.Contains(i))))
+            return "装备状态已变化，请刷新后重新确认。";
         if(add.Intersect(remove).Any() || add.Concat(remove).Any(i=>!i.Passive))return "无效的常驻选择";
         foreach(var i in add.Concat(remove)) {
             string equipped=owner.ExtraToolEquips.GetData(i.Key).EquippedTool;
             if(!string.IsNullOrEmpty(equipped) && equipped!=i.Id)return "常驻项冲突："+i.Label;
         }
-        var tools=add.ToDictionary(i=>i,i=>ToolItemManager.GetToolByName(i.Id));
+        var tools=add.Concat(revoke.Where(i=>i.ToolId!=null)).ToDictionary(i=>i,i=>ToolItemManager.GetToolByName(i.ToolId));
         if(tools.Values.Any(t=>!t))return "未找到对应护符，未应用。";
-        foreach(var i in Item.Expand(grants.Concat(add)))Grant(i);
+        if(fallback!=owner.CurrentCrestID) {
+            ToolItemManager.SetEquippedCrest(fallback);
+            if(owner.CurrentCrestID!=fallback)return "切换纹章失败，请手动切换后重试。";
+        }
+        if(revoke.Any(i=>i.Crest && i.Id==owner.PreviousCrestID))owner.PreviousCrestID=fallback;
         // Force the periodic keeper to rebuild its pin list, including removals.
         session=null;
         pins.Clear();
         foreach(var i in remove)ToolItemManager.SetExtraEquippedTool(i.Key,string.Empty);
+        foreach(var i in revoke)Revoke(i,i.ToolId==null?null:tools[i]);
+        foreach(var i in acquire)Grant(i);
+        if(revoke.Any(i=>i.Skill!=null) && !Item.All.Any(i=>i.Skill!=null && (bool)flags[i.Id].GetValue(owner)))
+            owner.hasSilkSpecial=false;
         foreach(var i in add) {
             ToolItemManager.RemoveToolFromAllCrests(tools[i]);
             foreach(string key in new[]{"Defend1","Explore1"})

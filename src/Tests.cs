@@ -43,6 +43,35 @@ class Tests {
             var after=new Save(dest,slot);
             Check(all.All(after.Owned) && pins.All(after.Active));
             Check(after.Plan(all,pins).SequenceEqual(plan));
+            if(all.Length==92) {
+                var basic=all.Single(i=>i.Id=="Hunter");
+                bool blocked=false;
+                try {after.Plan(new Item[0],pins,new[]{basic});} catch(InvalidOperationException){blocked=true;}
+                Check(blocked);
+                var line=all.Single(i=>i.Id=="Linecaster");
+                blocked=false;
+                try {after.Plan(new Item[0],pins,new[]{line});} catch(InvalidOperationException){blocked=true;}
+                Check(blocked);
+                foreach(string id in new[]{"Compass","hasDoubleJump","hasParry","Linecaster","hasNeedolin","Hunter_v2","Seafarer","Flea Brew"}) {
+                    var remove=Item.DependingOn(all.Single(i=>i.Id==id)).ToArray();
+                    if(id=="Linecaster" || id=="hasNeedolin")Check(remove.Length==3);
+                    var keep=new HashSet<Item>(pins.Except(remove));
+                    var path=Path.Combine(root,"edit.dat");
+                    File.WriteAllBytes(path,after.Plan(new Item[0],keep,remove));
+                    var reduced=new Save(path,slot);
+                    Check(all.All(i=>reduced.Owned(i)==!remove.Contains(i) && reduced.Active(i)==keep.Contains(i)));
+                    Check(reduced.Plan(new Item[0],keep,remove).SequenceEqual(File.ReadAllBytes(path)));
+                    File.WriteAllBytes(path,reduced.Plan(remove,pins));
+                    var restored=new Save(path,slot);
+                    Check(all.All(restored.Owned) && pins.All(restored.Active));
+                }
+                var none=new HashSet<Item>();
+                var file=Path.Combine(root,"basic.dat");
+                File.WriteAllBytes(file,after.Plan(none,none,all.Except(new[]{basic})));
+                var stripped=new Save(file,slot);
+                Check(stripped.Owned(basic) && all.Count(stripped.Owned)==1 && !all.Any(stripped.Active));
+                Console.WriteLine("PASS: revoke, unpin, dependencies, protected base and re-grant");
+            }
             bool conflict=false;
             try {s.Commit(plan);} catch(IOException){ conflict=true; }
             Check(conflict);

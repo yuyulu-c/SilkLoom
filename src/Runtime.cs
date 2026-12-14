@@ -160,7 +160,7 @@ public sealed partial class Keeper {
         if(body==ghost) ghostPos=pos;
     }
     string Execute(GameManager gm,HeroController h,string[] cmd) {
-        if(cmd[3]=="items" && cmd.Length==7)return ApplyEquipment(cmd);
+        if(cmd[3]=="items" && (cmd.Length==7 || cmd.Length==8))return ApplyEquipment(cmd);
         if(cmd[3]=="journal" && cmd.Length==6)return ApplyJournal(cmd[4],cmd[5]);
         if(cmd[3]=="wish" && cmd.Length==5)return CompleteWish(cmd[4]);
         if(cmd[3]=="solid") {StopGhost();return "已恢复碰撞";}

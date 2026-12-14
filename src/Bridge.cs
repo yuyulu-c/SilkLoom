@@ -5,7 +5,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 
 internal static class Bridge {
-    internal const string Version="1.1.2";
+    internal const string Version="1.1.3";
     internal static readonly CultureInfo Inv=CultureInfo.InvariantCulture;
     internal static string DirectoryFor(string folder,int slot) {
         var key=Path.GetFullPath(folder).TrimEnd('\\','/').ToUpperInvariant();

@@ -24,10 +24,14 @@ public sealed partial class Client {
     int page=3;
     List<Item> shown=new List<Item>();
     HashSet<Item> grants=new HashSet<Item>(),pins=new HashSet<Item>();
-    IEnumerable<Item> NewItems=>Save.Expand(grants.Concat(pins.Where(x=>!Active(x)))).Where(i=>!Owns(i));
-    int AddCount=>pins.Count(i=>!Active(i));
-    int RemoveCount=>Item.All.Count(i=>Active(i) && !pins.Contains(i));
-    bool Dirty=>save!=null && (grants.Any() || AddCount+RemoveCount>0);
+    // Remember which click scheduled each removal so undo restores only its dependents.
+    readonly Dictionary<Item,Item> revokeSource=new Dictionary<Item,Item>();
+    ICollection<Item> revokes=>revokeSource.Keys;
+    bool Pinned(Item i)=>pins.Contains(i) && !revokes.Contains(i);
+    IEnumerable<Item> PinOn=>pins.Where(i=>Pinned(i) && !Active(i));
+    IEnumerable<Item> PinOff=>Item.All.Where(i=>Active(i) && !Pinned(i));
+    IEnumerable<Item> NewItems=>Save.Expand(grants.Concat(PinOn)).Where(i=>!Owns(i));
+    bool Dirty=>save!=null && (grants.Any() || revokes.Any() || PinOn.Any() || PinOff.Any());
     bool Confirm(string message)=>MessageBox.Show(w,message,"miaomiaoSilkSong（妙妙丝之鸽）",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes;
     bool Leave() {
         FlushFactor(true);
@@ -49,7 +53,7 @@ public sealed partial class Client {
             w=(Window)XamlReader.Load(resource);
         w.Width=Math.Min(w.Width,SystemParameters.WorkArea.Width-16);
         w.Height=Math.Min(w.Height,SystemParameters.WorkArea.Height-16);
-        w.Closing+=(o,e)=>e.Cancel=!Leave();
+        w.Closing+=(o,e)=>e.Cancel=!restart && !Leave();
         Btn("Apply").Click+=(o,e)=>Apply();
         Btn("History").Click+=(o,e)=>{Slide(false);Restore();};
         Btn("Revive").Click+=(o,e)=>Recover();
@@ -84,6 +88,7 @@ public sealed partial class Client {
             tabs.Children.Add(b);
         }
         SetupMisc();
+        SetupUpdates();
         SetupLive();
         Load(start??Accounts().FirstOrDefault()??Root,0);
         Page(page);
@@ -132,6 +137,7 @@ public sealed partial class Client {
     }
     void Reset() {
         grants.Clear();
+        revokeSource.Clear();
         pins=new HashSet<Item>(Item.All.Where(i=>save!=null && Active(i)));
         Draw();
     }
@@ -156,26 +162,40 @@ public sealed partial class Client {
         switch(Filter.SelectedItem as string) {
             case "虚拟":return false;
             case "DLC":return i.Dlc;
-            case "已常驻":return pins.Contains(i);
+            case "已常驻":return Pinned(i);
             case "未获得":return !Owns(i);
             case "移动":case "技艺":case "丝技能":case "鱼饵":
             case "黄色":case "蓝色":case "红色":return i.Category==(string)Filter.SelectedItem;
             default:return true;
         }
     }
-    bool CanSelect(Item i)=>CanEditItems && Supports(i) && (page==2 || (!Owns(i) && !pins.Contains(i)));
+    bool CanSelect(Item i)=>CanEditItems && Supports(i) && !(i.Id=="Hunter" && Owns(i));
+    void Select(Item i) {
+        foreach(var needed in Item.Expand(new[]{i}).ToArray()) {
+            if(!revokes.Contains(needed))continue;
+            foreach(var item in revokes.Where(x=>x==needed || revokeSource[x]==needed).ToArray())
+                revokeSource.Remove(item);
+        }
+        if(page==2)pins.Add(i);
+        else if(!Owns(i))grants.Add(i);
+    }
     void Batch(bool enable) {
+        if(!CanEditItems)return;
         itemMessage="";
-        var set=page==2?pins:grants;
-        foreach(var i in shown.Where(i=>Supports(i))) {
-            if(!enable) Deselect(i);
-            else if(CanSelect(i)) set.Add(i);
+        foreach(var i in shown.Where(CanSelect)) {
+            if(enable) Select(i);
+            else if(page==2)pins.Remove(i);
+            else grants.RemoveWhere(x=>Item.Expand(new[]{x}).Contains(i));
         }
         Draw(false);
     }
     void Deselect(Item i) {
-        if(page==2) pins.Remove(i);
-        else grants.RemoveWhere(x=>Save.Expand(new[]{x}).Contains(i));
+        if(page==2) {pins.Remove(i);return;}
+        foreach(var dependent in Item.DependingOn(i)) {
+            grants.Remove(dependent);
+            if(!Active(dependent))pins.Remove(dependent);
+            if(Owns(dependent) && !revokes.Contains(dependent))revokeSource.Add(dependent,i);
+        }
     }
     void Draw(bool resetScroll=true) {
         Txt("Hint").Visibility=Search.Text.Length==0?Visibility.Visible:Visibility.Hidden;
@@ -189,7 +209,7 @@ public sealed partial class Client {
         shown=save==null?new List<Item>():Item.All.Where(Match).ToList();
         var added=save==null?new HashSet<Item>():new HashSet<Item>(NewItems);
         foreach(var i in shown) {
-            bool owned=Owns(i),active=pins.Contains(i);
+            bool owned=Owns(i),active=Pinned(i),removing=revokes.Contains(i);
             var content=new StackPanel();
             string accent=i.Ability?(i.Category=="移动"?"#A53C68":"#60609E"):i.Crest?"#60609E":i.Category=="红色"?"#AF443F":i.Category=="蓝色"?"#226FA4":"#936515";
             var head=new DockPanel();
@@ -198,16 +218,15 @@ public sealed partial class Client {
             head.Children.Add(tag);
             var title=Label(i.Label,"#472735",14);title.FontWeight=FontWeights.SemiBold;
             head.Children.Add(title); content.Children.Add(head);
-            string state=!Supports(i)?"存档需更新":page==2 && active?"常驻":owned?"已获得":added.Contains(i)?"待获得":"未获得";
-            var sub=Label(state+"  ·  "+(i.Hint??i.Id),"#617579",12);
+            string state=!Supports(i)?"存档需更新":removing?"待收回":page==2 && active?"常驻":owned?"已获得":added.Contains(i)?"待获得":"未获得";
+            var sub=Label(state+"  ·  "+(i.Hint??i.Id),removing?"#AF2139":"#617579",12);
             sub.Margin=new Thickness(0,3,0,0);content.Children.Add(sub);
-            var box=new CheckBox {Content=content,Margin=new Thickness(5,0,5,9),IsChecked=page==2?active:owned||added.Contains(i),
+            var box=new CheckBox {Content=content,Margin=new Thickness(5,0,5,9),IsChecked=page==2?active:!removing && (owned||added.Contains(i)),
                 IsEnabled=CanSelect(i),ToolTip=i.Label+"  /  "+i.Id,MinHeight=66};
             ToolTipService.SetShowOnDisabled(box,true);
             box.Click+=(o,e)=>{
                 itemMessage="";
-                var set=page==2?pins:grants;
-                if(box.IsChecked==true) set.Add(i);
+                if(box.IsChecked==true) Select(i);
                 else Deselect(i);
                 Draw(false);
             };
@@ -222,15 +241,20 @@ public sealed partial class Client {
         Btn("Reset").IsEnabled=Dirty && CanEditItems;
         Btn("Apply").IsEnabled=Dirty && CanEditItems;
         Btn("All").IsEnabled=shown.Any(CanSelect);
-        Btn("Clear").IsEnabled=CanEditItems && shown.Any(x=>(page==2?pins:added).Contains(x));
+        Btn("Clear").Content=page==2?"清空常驻":"清空待选";
+        Btn("Clear").IsEnabled=CanEditItems && shown.Any(x=>page==2?Pinned(x):grants.Contains(x));
+    }
+    string[] EquipmentCommand() {
+        string Ids(IEnumerable<Item> items)=>string.Join(",",items.Select(i=>i.Id));
+        var command=new[]{"items",Ids(grants),Ids(PinOn),Ids(PinOff)};
+        return revokes.Any()?command.Concat(new[]{Ids(revokes)}).ToArray():command;
     }
     void Apply() {
         try {
             if(!CanEditItems || !Dirty)return;
             var disk=save;
             var session=CanEdit?live[0]:null;
-            string Ids(IEnumerable<Item> items)=>string.Join(",",items.Select(i=>i.Id));
-            var command=new[]{"items",Ids(grants),Ids(pins.Where(i=>!Active(i))),Ids(Item.All.Where(i=>Active(i) && !pins.Contains(i)))};
+            var command=EquipmentCommand();
             string Describe(IEnumerable<Item> items) {
                 var names=items.Select(i=>i.Label).ToArray();
                 return names.Length==0?"无":string.Join("、",names.Take(20))+(names.Length>20?" 等 "+names.Length+" 项":"");
@@ -239,10 +263,11 @@ public sealed partial class Client {
             if(NewItems.Any(x=>x.Id=="HasBoundCrestUpgrader")) notes+="\n风灵谣会更改伊娃的绑定状态，可能影响后续交互。";
             if(NewItems.Any(x=>x.Id=="UnlockedFastTravelTeleport")) notes+="\n唤兽曲会开启召唤标记，可能影响铃道兽的旅行状态。";
             if(NewItems.Any(x=>x.Id=="Linecaster" || x.Id=="hasNeedolin")) notes+="\n所选项目所需的投线器或织忆弦针已列入新增项。";
-            if(AddCount+RemoveCount>0) notes+="\n常驻会移除同一护符的普通装备，取消常驻不会收回物品。";
+            if(PinOn.Any() || PinOff.Any()) notes+="\n仅取消常驻不会收回物品。";
+            if(revokes.Any())notes+="\n收回会卸下对应装备，当前纹章被收回时自动切换。不会重置剧情、拾取点或成就。请在安全处操作。";
             string action=session==null?"确认备份并写入本地存档？":"确认在游戏内应用？请在游戏内正常保存。";
-            if(!Confirm("存档 "+save.Slot+"\n\n新增："+Describe(NewItems)+"\n\n开启常驻："+Describe(pins.Where(i=>!Active(i)))+
-              "\n\n取消常驻："+Describe(Item.All.Where(i=>Active(i) && !pins.Contains(i)))+
+            if(!Confirm("存档 "+save.Slot+"\n\n新增："+Describe(NewItems)+"\n\n收回："+Describe(revokes)+"\n\n开启常驻："+Describe(PinOn)+
+              "\n\n取消常驻："+Describe(PinOff)+
               "\n"+notes+"\n提前获取可能影响任务或成就。"+action)) return;
             if(session==null) {
                 ApplyToDisk(disk);
@@ -254,7 +279,7 @@ public sealed partial class Client {
     }
     void ApplyToDisk(Save disk) {
         if(!SameDisk(disk))throw new InvalidOperationException("存档或连接状态已变化，未写入。请重新确认。");
-        Write(disk.Plan(grants,pins));
+        Write(disk.Plan(grants,new HashSet<Item>(pins.Where(Pinned)),revokes));
     }
     void Write(byte[] bytes) {
         var path=save.Commit(bytes);

@@ -8,7 +8,8 @@ using System.Windows.Controls;
 using Obj=System.Collections.Generic.Dictionary<string,object>;
 
 public sealed partial class Save {
-    public bool CanJournal=>Mode!=2 && Version=="1.1.33339" && Flag("hasJournal") && player.ContainsKey("EnemyJournalKillData");
+    public bool CanJournal=>Mode!=2 && (Version=="1.1.33339" || Version=="1.1.33404") &&
+        Flag("hasJournal") && player.ContainsKey("EnemyJournalKillData");
     static List<Obj> JournalRows(Obj p)=>((object[])((Obj)p["EnemyJournalKillData"])["list"]).Cast<Obj>().ToList();
     public Dictionary<string,int> JournalCounts()=>JournalRows(player).ToDictionary(Name,x=>(int)((Obj)x["Record"])["Kills"]);
     public bool HasBook=>Flag("hasJournal") && (bool)player["hasJournal"];
@@ -56,7 +57,7 @@ public sealed partial class Save {
         return Patch(p,keys);
     }
     public byte[] JournalPlan(IEnumerable<Journal> selected) {
-        if(!CanJournal)throw new InvalidDataException("图鉴仅适配 1.1.33339 的可用存档。");
+        if(!CanJournal)throw new InvalidDataException("图鉴仅适配 1.1.33339 和 1.1.33404 的可用存档。");
         var p=(Obj)((Obj)json.DeserializeObject(raw))["playerData"];
         var rows=JournalRows(p);
         var index=rows.ToDictionary(Name);
@@ -83,9 +84,12 @@ public sealed partial class Client {
     bool loading;
     CheckBox Toggle(string name)=>Get<CheckBox>(name);
     TextBox Number(string name)=>Get<TextBox>(name);
-    void DetectGame() {
+    async void DetectGame() {
         nextCheck=DateTime.MinValue;
         Poll();
+        if(updating)return;
+        if(!online && !Save.Running)await CheckPackages(false,false);
+        if(!w.IsVisible)return;
         if(!online && !Save.Running && Confirm("未检测到正在运行的《丝之歌》。是否通过 Steam 启动游戏？")) {
             try {
                 System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("steam://rungameid/1030300"){UseShellExecute=true});
@@ -262,7 +266,7 @@ public sealed partial class Client {
     void DrawJournal(bool resetScroll=true) {
         var panel=Get<StackPanel>("Records");panel.Children.Clear();
         var disk=save;
-        if(progress==null && disk?.CanJournal!=true){panel.Children.Add(Label("图鉴和祈愿支持 1.1.33339 版可用存档","#904467"));return;}
+        if(progress==null && disk?.CanJournal!=true){panel.Children.Add(Label("图鉴和祈愿支持 1.1.33339 和 1.1.33404 版可用存档","#904467"));return;}
         try {
             var counts=progress==null?disk.Progress():new Dictionary<Journal,int>(progress.Counts);
             if(wishReport!=null) {

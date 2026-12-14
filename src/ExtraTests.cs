@@ -5,6 +5,10 @@ using System.IO;
 class ExtraTests {
     static void Check(bool b,string note){if(!b)throw new Exception(note);}
     static void Main(string[] args) {
+        AppDomain.CurrentDomain.UnhandledException+=(sender,ev)=>{
+            var ex=(Exception)ev.ExceptionObject;
+            Console.WriteLine(ex.GetType().Name+" "+ex.Message+" "+ex.StackTrace);
+        };
         var temp=Directory.CreateDirectory(Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N"))).FullName;
         var extra=new Extras{One=true,Geo=3,Shards=5,Speed=1.5f,Equip=true,Keep=true,Unlimited=true,Cargo=true,Easy=true,Quiet=true};
         extra.Store(temp);
@@ -12,6 +16,14 @@ class ExtraTests {
         Check(v.Gain(20,0,0)==60 && v.Gain(30,1,0)==150 && v.Gain(-10,0,10)==-10 && v.Gain(100,0,int.MaxValue-2)==2,"currency");
         Check(v.Damage(3)==1 && v.Damage(0)==0 && v.Quiet && v.Speed==1.5f && v.Equip && v.Unlimited && v.Cargo && v.Keep && v.Easy,"settings");
         Check(extra.Signature(false)==v.Signature(false) && v.Signature(true)!=v.Signature(false),"settings receipt");
+        Check(Extras.BiteDelay(6f)==.35f && Extras.BiteDelay(.1f)==.1f && Extras.HookWindow(.4f)==3 && Extras.HookWindow(4f)==4,"bite window");
+        Check(Extras.AssistCatch("Flop") && !Extras.AssistCatch("NoReelbugs") && !Extras.AssistCatch("Boss") && !Extras.AssistCatch("SnaggedItem"),"fishing exclusions");
+        var retry=new LocketRetry();
+        var pool=new object();
+        Check(!retry.Allow(pool,1,true) && !retry.Allow(pool,2,true) && retry.Allow(pool,3,true),"blue lure retry");
+        Check(!retry.Allow(pool,4,true) && !retry.Allow(pool,5,true) && !retry.Allow(pool,6,false),"exclude special catch");
+        Check(!retry.Allow(pool,12,true) && !retry.Allow(pool,13,true) && !retry.Allow(new object(),14,true),"retry isolation");
+        Check(Item.ResetLure("HasLocketLure",2) && !Item.ResetLure("HasLocketLure",1) && Item.ResetLure("Linecaster",1),"lure selection");
         Check(Journal.Entries.Where(j=>j.Kind=="Wish").Select(j=>j.Id).Distinct().Count()==78,"wishes");
         Bridge.Write(temp,"extras","0","1","0","0","2","4");
         Check(Extras.Read(temp).Easy && Extras.Read(temp).Speed==1,"migration");
@@ -66,14 +78,18 @@ class ExtraTests {
             foreach(string category in new[]{"钓鱼图鉴","安全屋图鉴"}) {
                 var before=final.Progress();
                 var group=before.Keys.Where(j=>j.Group==category).ToArray();
-                var single=group.First(j=>before[j]==0);
+                var single=group.FirstOrDefault(j=>before[j]==0);
+                if(single==null) {
+                    Check(group.Length>0 && final.CollectionPlan(group).SequenceEqual(File.ReadAllBytes(file)),"completed "+category);
+                    continue;
+                }
                 var one=final.CollectionPlan(new[]{single});
                 CommitCopy(final,one);
                 final=new Save(file,i);
                 var after=final.Progress();
                 Check(after[single]==1 && before.Where(x=>x.Key.Group!=category).All(x=>after[x.Key]==x.Value),"single "+category);
                 var full=final.CollectionPlan(group);
-                CommitCopy(final,full);
+                if(!full.SequenceEqual(File.ReadAllBytes(file)))CommitCopy(final,full);
                 final=new Save(file,i);
                 var complete=final.Progress();
                 Check(group.All(j=>complete[j]==1) && final.CollectionPlan(group).SequenceEqual(full),category);

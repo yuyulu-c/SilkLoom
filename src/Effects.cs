@@ -45,7 +45,9 @@ public sealed partial class Keeper {
             hooks.Patch(AccessTools.Method(iterator.StateMachineType,"MoveNext"),
                 transpiler:new HarmonyMethod(typeof(Keeper),"DeathTransfer"));
         } catch(Exception ex){failure+="Die ";Logger.LogError(ex);}
-        Install(typeof(WaitRandom),"OnEnter","Shorten",true);
+        Install(typeof(RandomFloat),"OnEnter","PrepareBite",true);
+        Install(typeof(WaitRandom),"OnEnter","DelayFalseNibble",true);
+        Install(typeof(GetReelbugData),"OnEnter","LocketInterest",true);
     }
     bool Install(Type type,string name,string method,bool after,Type[] signature=null) {
         try {
@@ -116,11 +118,43 @@ public sealed partial class Keeper {
     static void Ease(ref string __result) {
         if(Active?.options.Easy==true && (__result=="Hard" || __result=="Normal"))__result="Easy";
     }
-    static void Shorten(WaitRandom __instance,ref float ___time) {
-        if(Active?.options.Easy!=true || ___time<=0)return;
-        var name=__instance.State?.Name;
-        if(name=="Wait For Reelbug" || name=="Nibble Pause" || name=="False Nibble Pause")
-            ___time=Math.Min(.35f,___time*.2f);
+    // WaitRandom in "Wait For Reelbug" actually emits FALSE NIBBLE. The
+    // countdown for the real bite comes from RandomFloat in "Wait Start".
+    static void PrepareBite(RandomFloat __instance) {
+        if(__instance.State?.Name!="Wait Start" || __instance.storeResult?.Name!="Wait Time")return;
+        var k=Active;
+        if(k==null || !k.options.Easy)return;
+        var vars=__instance.Fsm.Variables;
+        var nibbles=vars.FindFsmInt("Nibbles");
+        var hook=vars.FindFsmFloat("Hooked Time");
+        var fish=vars.FindFsmObject("Reelbug Reference")?.Value as Reelbug;
+        if(nibbles==null || hook==null || !fish || !Extras.AssistCatch(fish.GetBehaviour()))return;
+        __instance.storeResult.Value=Extras.BiteDelay(__instance.storeResult.Value);
+        nibbles.Value=0;
+        hook.Value=Extras.HookWindow(hook.Value);
+    }
+    static void DelayFalseNibble(WaitRandom __instance,ref float ___time) {
+        if(__instance.State?.Name!="Wait For Reelbug" || __instance.finishEvent?.Name!="FALSE NIBBLE" ||
+           Active?.options.Easy!=true)return;
+        var fish=__instance.Fsm.Variables.FindFsmObject("Reelbug Reference")?.Value as Reelbug;
+        if(fish && Extras.AssistCatch(fish.GetBehaviour()))___time=Math.Max(___time,1f);
+    }
+    readonly LocketRetry retry=new LocketRetry();
+    static void LocketInterest(GetReelbugData __instance) {
+        var k=Active;
+        if(k==null || __instance.State?.Name!="Interest Score")return;
+        var fish=__instance.reelbugReference?.Value as Reelbug;
+        var interest=__instance.attractedToLocket;
+        if(!k.options.Easy || !fish || interest==null || interest.Value || k.owner.LinecasterToolState!=(int)Reelbug.LureTypes.Lifeblood ||
+           __instance.Fsm.Variables.FindFsmBool("Is Locket Lure")?.Value!=true) {
+            k.retry.Reset();
+            return;
+        }
+        // Give blue-only fish first chance. After repeated rejections allow
+        // a real, unrestricted fish already drawn by this pool, never a new spawn.
+        bool ordinary=fish.GetRequiredLureType()==Reelbug.LureTypes.None &&
+            Extras.AssistCatch(fish.GetBehaviour()) && fish.GetCollectibleReelbug();
+        if(k.retry.Allow(__instance,Time.unscaledTime,ordinary))interest.Value=true;
     }
     void AudioTick(bool quiet) {
         foreach(var pair in silenced.ToArray()) {

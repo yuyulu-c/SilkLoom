@@ -13,12 +13,11 @@ public sealed partial class Client {
     string reason="",advice="";
     void SetupFonts() {
         var menu=Get<ComboBox>("Fonts");
-        var home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SilkLoom");
         var mi=Fonts.SystemFontFamilies.FirstOrDefault(f=>f.FamilyNames.Values.Any(n=>n=="MiSans" || n=="MiSans Regular" || n=="MiSans 常规"));
         var pixel=w.FontFamily;
         menu.ItemsSource=new[]{"常规字体","MiSans字体","微软雅黑"};
         int selected=0;
-        try {int.TryParse(Bridge.Read(home,"font").FirstOrDefault(),out selected);} catch(IOException){} catch(UnauthorizedAccessException){}
+        try {int.TryParse(Bridge.Read(Home,"font").FirstOrDefault(),out selected);} catch(IOException){} catch(UnauthorizedAccessException){}
         void ApplyFont(int id) {
             w.FontFamily=id==0?pixel:id==1 && mi!=null?mi:new FontFamily("Microsoft YaHei UI");
             w.FontWeight=FontWeights.Normal;
@@ -28,7 +27,7 @@ public sealed partial class Client {
         ApplyFont(menu.SelectedIndex);
         menu.SelectionChanged+=(s,e)=>{
             ApplyFont(menu.SelectedIndex);
-            try {Bridge.Write(home,"font",menu.SelectedIndex.ToString());} catch(Exception ex){Warn(ex);}
+            try {Bridge.Write(Home,"font",menu.SelectedIndex.ToString());} catch(Exception ex){Warn(ex);}
         };
     }
     string Diagnose() {
@@ -44,17 +43,10 @@ public sealed partial class Client {
                     if(other.Length>=11 && Bridge.Fresh(other[1],4))
                         return "检测到其他存档  ·  "+Path.GetFileName(dir)+" / "+n;
                 }
-            string game=null;
-            var processes=System.Diagnostics.Process.GetProcessesByName("Hollow Knight Silksong");
-            foreach(var process in processes) using(process) {
-                try {game=Path.GetDirectoryName(process.MainModule.FileName);} catch(System.ComponentModel.Win32Exception){} catch(InvalidOperationException){}
-            }
-            for(var d=new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory);game==null && d!=null;d=d.Parent)
-                if(File.Exists(Path.Combine(d.FullName,"Hollow Knight Silksong.exe"))) game=d.FullName;
+            string game=FindGame();
             if(game!=null) {
-                var core=Path.Combine(game,"BepInEx","core");
-                if(!File.Exists(Path.Combine(core,"BepInEx.Preloader.dll")) || !File.Exists(Path.Combine(core,"BepInEx.dll"))) {
-                    advice="请安装 BepInEx 5 Mono 核心，或从已配置的模组管理器启动。";
+                if(!Packages.HasLoader(game)) {
+                    advice="请退出游戏后在设置中点击安装组件，或从已配置的模组管理器启动。";
                     return "未检测到完整的 BepInEx";
                 }
                 var plugins=Path.Combine(game,"BepInEx","plugins");
@@ -64,7 +56,7 @@ public sealed partial class Client {
                 }
             }
             advice="进入所选存档并恢复角色操作后自动连接。如仍未连接，请检查 BepInEx 日志。";
-            return processes.Length==0?"游戏未运行":"游戏已运行，等待插件响应";
+            return !Save.Running?"游戏未运行":"游戏已运行，等待插件响应";
         } catch(Exception ex) {advice=ex.Message;return "检测失败";}
     }
     ProgressReport progress;
@@ -107,6 +99,7 @@ public sealed partial class Client {
         progress=key==null?null:ProgressReport.Decode(live.Skip(11).ToArray(),live[0]);
         if(progress==null || newSession) {
             grants.Clear();
+            revokeSource.Clear();
             pins=new HashSet<Item>(Item.All.Where(i=>save!=null && Active(i)));
             itemMessage=diskError;
         } else {
@@ -115,6 +108,7 @@ public sealed partial class Client {
                 if(progress.Pinned.Contains(i))pins.Add(i);else pins.Remove(i);
             }
             grants.RemoveWhere(progress.Owned.Contains);
+            foreach(var i in revokes.Where(i=>!progress.Owned.Contains(i)).ToArray())revokeSource.Remove(i);
             if(page<4 && before.Owned.SetEquals(progress.Owned) && before.Pinned.SetEquals(progress.Pinned))return;
         }
         RedrawLive();

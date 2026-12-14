@@ -10,6 +10,7 @@ public sealed class Item {
     public bool Ability => Hint!=null;
     public bool Passive => Category=="蓝色" || Category=="黄色";
     public string Key => "Passive_"+Id.Replace(" ","");
+    public string ToolId => Crest?null:Ability?Skill:Id;
     public static readonly Item[] All = Parse().Concat(Abilities()).ToArray();
 
     public static IEnumerable<Item> Expand(IEnumerable<Item> requested) {
@@ -20,6 +21,30 @@ public sealed class Item {
         if(set.Contains("Seafarer_v2")) set.Add("Seafarer");
         return Item.All.Where(i=>set.Contains(i.Id));
     }
+
+    public static IEnumerable<Item> DependingOn(Item item) =>
+        All.Where(i=>Expand(new[]{i}).Contains(item));
+
+    // Validate before changing either the live player or the snapshot. Never
+    // silently extend a confirmed removal after a new unlock in the game.
+    public static string CheckRemoval(HashSet<Item> remove,IEnumerable<Item> acquire,Func<Item,bool> owns,string current) {
+        if(remove.Count==0)return current;
+        if(remove.Any(i=>i.Id=="Hunter") || Expand(acquire).Any(remove.Contains))
+            throw new InvalidOperationException("不能收回基础猎手或本次获取所需的项目。");
+        foreach(var i in All.Where(x=>!remove.Contains(x) && owns(x)))
+            if(Expand(new[]{i}).Any(remove.Contains))
+                throw new InvalidOperationException("请先取消关联项："+i.Label);
+        if(!remove.Any(i=>i.Crest && i.Id==current))return current;
+        foreach(string id in new[]{"Seafarer","Hunter_v3","Hunter_v2","Hunter"}) {
+            if(id=="Seafarer" && current!="Seafarer_v2")continue;
+            var crest=All.Single(i=>i.Id==id);
+            if(!remove.Contains(crest) && owns(crest))return id;
+        }
+        throw new InvalidOperationException("请先换上可用的猎手纹章。");
+    }
+
+    public static bool ResetLure(string id,int lure) =>
+        id=="Linecaster" || (id=="hasLavaLure" && lure==1) || (id=="HasLocketLure" && lure==2);
 
     static Item AbilityItem(string id,string label,string group,string hint,string seen=null,
         string skill=null,string requires=null) => new Item {
