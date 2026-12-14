@@ -12,6 +12,15 @@ public sealed class Item {
     public string Key => "Passive_"+Id.Replace(" ","");
     public static readonly Item[] All = Parse().Concat(Abilities()).ToArray();
 
+    public static IEnumerable<Item> Expand(IEnumerable<Item> requested) {
+        var set=new HashSet<string>(requested.Select(x=>x.Id));
+        foreach(var i in Item.All.Where(i=>i.Requires!=null && set.Contains(i.Id))) set.Add(i.Requires);
+        if(set.Contains("Hunter_v3")) set.Add("Hunter_v2");
+        if(set.Contains("Hunter_v2")) set.Add("Hunter");
+        if(set.Contains("Seafarer_v2")) set.Add("Seafarer");
+        return Item.All.Where(i=>set.Contains(i.Id));
+    }
+
     static Item AbilityItem(string id,string label,string group,string hint,string seen=null,
         string skill=null,string requires=null) => new Item {
         Id=id,Label=label,Category=group,Hint=hint,Seen=seen,Skill=skill,Requires=requires,Dlc=group=="鱼饵"

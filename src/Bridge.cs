@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 
 internal static class Bridge {
+    internal const string Version="1.1.2";
     internal static readonly CultureInfo Inv=CultureInfo.InvariantCulture;
     internal static string DirectoryFor(string folder,int slot) {
         var key=Path.GetFullPath(folder).TrimEnd('\\','/').ToUpperInvariant();
@@ -31,6 +32,7 @@ internal static class Bridge {
             else File.Move(tmp,file);
         } finally {if(File.Exists(tmp)) File.Delete(tmp);}
     }
+    internal static bool IsEdit(string op)=>op=="wish" || op=="items" || op=="journal";
     internal static bool Fresh(string ticks,int seconds) {
         long n;
         return long.TryParse(ticks,out n) && n>0 && Math.Abs(DateTime.UtcNow.Ticks-n)<TimeSpan.TicksPerSecond*seconds;

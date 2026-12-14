@@ -21,8 +21,10 @@ internal sealed class Extras {
         }
         return v;
     }
-    internal void Store(string root)=>Bridge.Write(root,"extras",Easy?"1":"0",Easy?"1":"0",Quiet?"1":"0",One?"1":"0",Geo.ToString(),Shards.ToString(),
-        Speed.ToString(Bridge.Inv),Equip?"1":"0",Keep?"1":"0",Unlimited?"1":"0",Cargo?"1":"0");
+    string[] Fields()=>new[]{Easy?"1":"0",Easy?"1":"0",Quiet?"1":"0",One?"1":"0",Geo.ToString(),Shards.ToString(),
+        Speed.ToString(Bridge.Inv),Equip?"1":"0",Keep?"1":"0",Unlimited?"1":"0",Cargo?"1":"0"};
+    internal void Store(string root)=>Bridge.Write(root,"extras",Fields());
+    internal string Signature(bool jump)=>string.Join(",",Fields())+(jump?",1":",0");
     internal static bool Jump(string root)=>Array.IndexOf(Bridge.Read(root,"jump"),"1")==0;
     internal static void SetJump(string root,bool enabled)=>Bridge.Write(root,"jump",enabled?"1":"0");
     internal int Gain(int amount,int type,int balance) {

@@ -17,7 +17,33 @@ public sealed partial class Keeper {
     float oldGravity;
     ShellShard[] drops=new ShellShard[0];
     bool magnet,jump;
-    string effectsToken;
+    string lastEffects;
+    static readonly HashSet<string> wishes=new HashSet<string>(Array.ConvertAll(
+        Array.FindAll(Journal.Entries,j=>j.Kind=="Wish"),j=>j.Id));
+    void PublishEffects() {
+        var records=new List<string>();
+        var data=owner.QuestCompletionData;
+        if(data!=null)foreach(var id in wishes) {
+            var entry=data.GetData(id);
+            if(entry.IsAccepted)records.Add((entry.IsCompleted?"+":"-")+id);
+        }
+        string report=string.Join("|",token,failure,Bridge.Version,options.Signature(jump),string.Join(";",records));
+        if(report==lastEffects)return;
+        Bridge.Write(root,"effects",report);
+        lastEffects=report;
+    }
+    string CompleteWish(string id) {
+        if(!wishes.Contains(id) || owner.QuestCompletionData==null)return "无法识别该祈愿";
+        var data=owner.QuestCompletionData;
+        var entry=data.GetData(id);
+        if(!entry.IsAccepted)return "该祈愿尚未接取";
+        if(entry.IsCompleted)return "该祈愿已完成";
+        // Complete only this stage. SilentlyComplete also completes earlier stages.
+        entry.SetCompleted();
+        data.SetData(id,entry);
+        QuestManager.IncrementVersion();
+        return "祈愿已完成，请在游戏内正常保存。";
+    }
     static readonly FieldInfo SaveDir=typeof(DesktopPlatform).GetField("saveDirPath",BindingFlags.Instance|BindingFlags.NonPublic|BindingFlags.Public);
     void StopGhost() {
         if(ghost) {ghost.gravityScale=oldGravity;ghost.linearVelocity=Vector2.zero;}
@@ -55,7 +81,7 @@ public sealed partial class Keeper {
             if(string.IsNullOrEmpty(folder)) return;
             root=Bridge.DirectoryFor(folder,pd.profileID);
             owner=pd;slot=pd.profileID;token=Guid.NewGuid().ToString("N");
-            ack=message="";magnet=jump=false;nextPoll=0;
+            ack=message="";magnet=jump=false;lastProgress=null;nextProgress=nextPoll=0;
         }
         string room=SceneManager.GetActiveScene().name;
         if(scene!=room || !h || ghost && ghost!=h.Body || gm.IsInSceneTransition) StopGhost();
@@ -76,20 +102,27 @@ public sealed partial class Keeper {
                 options=Extras.Read(root);
                 jump=Extras.Jump(root);
                 AudioTick(options.Quiet);
-                if(effectsToken!=token) {
-                    Bridge.Write(root,"effects",token,failure,"1.1.0");
-                    effectsToken=token;
-                }
                 var setting=Bridge.Read(root,"magnet");
                 magnet=setting.Length>0 && setting[0]=="1";
                 var cmd=Bridge.Read(root,"request");
                 if(cmd.Length>=4 && cmd[0]==token && cmd[1]!=ack && pending==null) {
-                    if(!Bridge.Fresh(cmd[2],40)) {ack=cmd[1];message="指令已过期";}
-                    else if(play) {ack=cmd[1];message=Execute(gm,h,cmd);}
+                    if(!Bridge.Fresh(cmd[2],Bridge.IsEdit(cmd[3])?15:40)) {ack=cmd[1];message="指令已过期";}
+                    else if(play) {
+                        ack=cmd[1];
+                        nextProgress=0;
+                        try {message=Execute(gm,h,cmd);}
+                        catch(Exception ex) {
+                            Logger.LogError(ex);
+                            message="指令未完成，请核对局内进度。";
+                        }
+                    }
                 }
+                PublishEffects();
+                try {PublishProgress();}
+                catch(Exception ex){lastProgress=null;Logger.LogWarning(ex.Message);nextProgress=Time.unscaledTime+5;}
                 var pos=h && h.Body?h.Body.position:Vector2.zero;
                 Bridge.Write(root,"state",token,DateTime.UtcNow.Ticks.ToString(),scene,pos.x.ToString("R",Bridge.Inv),pos.y.ToString("R",Bridge.Inv),
-                    gm.GetEntryGateName()??"",ghost?"1":"0",play?"1":"0",ack,message,magnet?"1":"0");
+                    gm.GetEntryGateName()??"",ghost?"1":"0",play?"1":"0",ack,message,magnet?"1":"0",lastProgress??"");
             } catch(IOException) { /* Retry after a short file lock. */ }
         }
         if(!play || pending!=null) {
@@ -127,6 +160,9 @@ public sealed partial class Keeper {
         if(body==ghost) ghostPos=pos;
     }
     string Execute(GameManager gm,HeroController h,string[] cmd) {
+        if(cmd[3]=="items" && cmd.Length==7)return ApplyEquipment(cmd);
+        if(cmd[3]=="journal" && cmd.Length==6)return ApplyJournal(cmd[4],cmd[5]);
+        if(cmd[3]=="wish" && cmd.Length==5)return CompleteWish(cmd[4]);
         if(cmd[3]=="solid") {StopGhost();return "已恢复碰撞";}
         if(cmd[3]=="ghost") {
             if(!damageReady)return "伤害保护未加载，已阻止无实体";

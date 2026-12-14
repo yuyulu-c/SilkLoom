@@ -86,14 +86,7 @@ public sealed partial class Save {
         var d=Find(Read(player,"ExtraToolEquips"),i.Key);
         return i.Passive && d!=null && (string)d["EquippedTool"]==i.Id;
     }
-    public static IEnumerable<Item> Expand(IEnumerable<Item> requested) {
-        var set=new HashSet<string>(requested.Select(x=>x.Id));
-        foreach(var i in Item.All.Where(i=>i.Requires!=null && set.Contains(i.Id))) set.Add(i.Requires);
-        if(set.Contains("Hunter_v3")) set.Add("Hunter_v2");
-        if(set.Contains("Hunter_v2")) set.Add("Hunter");
-        if(set.Contains("Seafarer_v2")) set.Add("Seafarer");
-        return Item.All.Where(i=>set.Contains(i.Id));
-    }
+    public static IEnumerable<Item> Expand(IEnumerable<Item> requested)=>Item.Expand(requested);
     public byte[] Plan(IEnumerable<Item> grants,HashSet<Item> active) {
         if(Mode==2) throw new InvalidOperationException("请先使用钢魂恢复。");
         if(active.Any(i=>!i.Passive)) throw new InvalidDataException("仅限蓝色和黄色护符。");
@@ -166,6 +159,22 @@ public sealed partial class Save {
         var check=new Save(FilePath,Slot,output);
         if(check.raw!=updated || json.Serialize(check.player)!=json.Serialize(p)) throw new IOException("写入前校验失败。");
         return output;
+    }
+    // A live edit backs up the last valid disk save, not the unsaved session.
+    public string BackupLatest() {
+        var disk=new Save(FilePath,Slot);
+        if(disk.Mode==2 || disk.Mode!=Mode)throw new IOException("存档模式已变化，请刷新后重试。");
+        Directory.CreateDirectory(BackupPath);
+        string last=Directory.GetFiles(BackupPath,"*.dat").OrderByDescending(x=>x).FirstOrDefault();
+        if(last!=null && File.ReadAllBytes(last).SequenceEqual(disk.original))return last;
+        var path=Path.Combine(BackupPath,DateTime.Now.ToString("yyyyMMdd-HHmmss-fffffff")+".dat");
+        var temp=path+"."+Guid.NewGuid().ToString("N")+".tmp";
+        try {
+            File.WriteAllBytes(temp,disk.original);
+            if(!File.ReadAllBytes(temp).SequenceEqual(disk.original))throw new IOException("备份校验失败。");
+            File.Move(temp,path);
+            return path;
+        } finally {if(File.Exists(temp))File.Delete(temp);}
     }
     public string Commit(byte[] bytes) {
         if(original.SequenceEqual(bytes)) return null;

@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Collections.Generic;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -40,7 +41,7 @@ public sealed partial class Client {
                     string key=Bridge.DirectoryFor(dir,n);
                     if(key==local)continue;
                     var other=Bridge.Read(key,"state");
-                    if(other.Length==11 && Bridge.Fresh(other[1],4))
+                    if(other.Length>=11 && Bridge.Fresh(other[1],4))
                         return "检测到其他存档  ·  "+Path.GetFileName(dir)+" / "+n;
                 }
             string game=null;
@@ -66,10 +67,76 @@ public sealed partial class Client {
             return processes.Length==0?"游戏未运行":"游戏已运行，等待插件响应";
         } catch(Exception ex) {advice=ex.Message;return "检测失败";}
     }
-    string local,waiting;
+    ProgressReport progress;
+    string progressKey,itemMessage="";
+    bool Owns(Item i)=>progress==null?save.Owned(i):progress.Owned.Contains(i);
+    bool Active(Item i)=>progress==null?save.Active(i):progress.Pinned.Contains(i);
+    bool Supports(Item i)=>progress!=null || save.Supported(i);
+    bool Connected=>online && progress!=null && save?.Mode!=2;
+    bool CanEdit=>Connected && waiting==null;
+    bool diskReady;
+    bool CanEditDisk=>diskReady && !online && waiting==null;
+    bool CanEditItems=>CanEdit || CanEditDisk;
+
+    bool SameDisk(Save selected) {
+        Poll();
+        return selected==save && CanEditDisk && !Save.Running;
+    }
+
+    void SyncProgress(bool ok) {
+        string key=ok && live.Length==16?string.Join("|",live.Skip(11)):null;
+        // Never fall back to disk while the game is running without a usable report.
+        bool available=!ok && save!=null && save.Mode!=2 && !Save.Running;
+        if(progressKey==key && diskReady==available)return;
+        string diskError="";
+        if(available && !diskReady) {
+            try {
+                var disk=new Save(save.FilePath,save.Slot);
+                if(disk.Mode!=save.Mode)throw new IOException("存档模式已变化，请重新选择。");
+                save=disk;
+            } catch(Exception ex) {
+                diskError="无法刷新存档："+ex.Message;
+                if(progress==null && itemMessage==diskError)return;
+                available=false;
+            }
+        }
+        diskReady=available;
+        bool newSession=progress==null || key==null || !progressKey.StartsWith(live[0]+"|",StringComparison.Ordinal);
+        var before=progress;
+        progressKey=key;
+        progress=key==null?null:ProgressReport.Decode(live.Skip(11).ToArray(),live[0]);
+        if(progress==null || newSession) {
+            grants.Clear();
+            pins=new HashSet<Item>(Item.All.Where(i=>save!=null && Active(i)));
+            itemMessage=diskError;
+        } else {
+            // Merge the new baseline without discarding staged pin changes.
+            foreach(var i in Item.All.Where(i=>i.Passive && pins.Contains(i)==before.Pinned.Contains(i))) {
+                if(progress.Pinned.Contains(i))pins.Add(i);else pins.Remove(i);
+            }
+            grants.RemoveWhere(progress.Owned.Contains);
+            if(page<4 && before.Owned.SetEquals(progress.Owned) && before.Pinned.SetEquals(progress.Pinned))return;
+        }
+        RedrawLive();
+    }
+    void RedrawLive() {
+        if(page==5)DrawJournal(false);
+        else if(page<4)Draw(false);
+    }
+    void Feedback(string kind,string message) {
+        if(kind=="items")itemMessage=message;
+        else Txt(Bridge.IsEdit(kind)?"ExtraHint":"Result").Text=message;
+    }
+    bool SameSession(string session) {
+        Poll();
+        if(!CanEdit || live[0]!=session)return false;
+        save.BackupLatest();
+        return online && live[0]==session;
+    }
+    string local,waiting,waitingKind,waitingSession;
     DateTime sent;
     string[] live;
-    bool online=>live!=null && live.Length==11 && Bridge.Fresh(live[1],4);
+    bool online=>live!=null && live.Length>=11 && Bridge.Fresh(live[1],4);
     bool virtualSearch=>new[]{"甲壳碎片吸引","吸碎片","虚拟护符","碎片吸引"}.Any(k=>k.Contains(Search.Text.Trim()));
     void SetupLive() {
         var magnet=Get<CheckBox>("Magnet");
@@ -150,7 +217,8 @@ public sealed partial class Client {
     }
     void LoadLive() {
         local=save==null?null:Bridge.DirectoryFor(folder,save.Slot);
-        waiting=null;live=null;
+        waiting=waitingKind=waitingSession=wishReport=progressKey=null;live=null;
+        progress=null;diskReady=false;itemMessage="";
         var toggle=Get<CheckBox>("Magnet");
         toggle.IsEnabled=save!=null && save.Mode!=2;
         try {toggle.IsChecked=local!=null && Bridge.Read(local,"magnet").FirstOrDefault()=="1";}
@@ -170,17 +238,26 @@ public sealed partial class Client {
             nextCheck=DateTime.UtcNow.AddSeconds(3);
         }
         Txt("Connection").Text=ok?"插件已连接  ·  "+live[2]:reason;
+        SyncProgress(ok);
         if(page==5) ExtraStatus(ok);
         Txt("LiveStatus").Text=ok?live[2]+"    "+live[3]+", "+live[4]+(live[7]=="1"?"":"    等待恢复操作"):advice;
         Txt("MagnetState").Text=ok?(live[10]=="1"?"游戏内已启用":"游戏内已关闭"):(Get<CheckBox>("Magnet").IsChecked==true?"已启用":"已关闭")+"  ·  等待插件连接";
         Btn("Ghost").Content=ok && live[6]=="1"?"关闭无敌穿墙":"开启无敌穿墙";
-        if(waiting!=null && ok && live[8]==waiting) {
-            Txt("Result").Text=live[9]; if(live[9]!="正在切换场景")waiting=null;
+        if(waiting!=null) {
+            bool changed=ok && waitingSession!=live[0];
+            bool expired=(DateTime.UtcNow-sent).TotalSeconds>(Bridge.IsEdit(waitingKind)?18:43);
+            bool ack=ok && !changed && live[8]==waiting;
+            if(ack || expired || changed) {
+                Feedback(waitingKind,ack?live[9]:changed?"游戏会话已变化，请核对当前进度。":"未收到回执，请核对游戏状态。");
+                if(!ack || live[9]!="正在切换场景") {
+                    waiting=waitingKind=waitingSession=null;
+                    RedrawLive();
+                }
+            }
         }
-        if(waiting!=null && (DateTime.UtcNow-sent).TotalSeconds>43) {waiting=null;Txt("Result").Text="未收到回执，请核对游戏状态。";}
         Btn("Ghost").IsEnabled=ok && waiting==null;
         if(ok && page==4 && live[6]!="1") {
-            string status=PluginStatus();
+            string status=PluginStatus(out _);
             if(status!="已连接") {Btn("Ghost").IsEnabled=false;Txt("LiveStatus").Text=status;}
         }
         Btn("Mark").IsEnabled=ok && live[7]=="1";
@@ -194,7 +271,9 @@ public sealed partial class Client {
             string id=Guid.NewGuid().ToString("N");
             sent=DateTime.UtcNow;
             Bridge.Write(local,"request",new[]{live[0],id,sent.Ticks.ToString()}.Concat(args).ToArray());
-            waiting=id;Txt("Result").Text="等待游戏执行，请切回游戏并解除暂停。";
+            waiting=id;waitingKind=args[0];waitingSession=live[0];
+            Feedback(waitingKind,"等待游戏执行，请切回游戏并解除暂停。");
+            RedrawLive();
         } catch(Exception ex){Warn(ex);}
     }
     void RenderPoints() {
