@@ -18,27 +18,25 @@ public sealed partial class Keeper {
     ShellShard[] drops=new ShellShard[0];
     bool magnet,jump;
     string lastEffects;
-    static readonly HashSet<string> wishes=new HashSet<string>(Array.ConvertAll(
-        Array.FindAll(Journal.Entries,j=>j.Kind=="Wish"),j=>j.Id));
     void PublishEffects() {
-        var records=new List<string>();
         var data=owner.QuestCompletionData;
-        if(data!=null)foreach(var id in wishes) {
-            var entry=data.GetData(id);
-            if(entry.IsAccepted)records.Add((entry.IsCompleted?"+":"-")+id);
-        }
-        string report=string.Join("|",token,failure,Bridge.Version,options.Signature(jump),string.Join(";",records));
+        var states=data==null?"":new string(Array.ConvertAll(ProgressReport.Wishes,j=>{
+            var entry=data.GetData(j.Id);
+            return ProgressReport.WishState(entry.IsAccepted,entry.IsCompleted);
+        }));
+        string report=string.Join("|",token,failure,Bridge.Version,options.Signature(jump),states);
         if(report==lastEffects)return;
         Bridge.Write(root,"effects",report);
         lastEffects=report;
     }
-    string CompleteWish(string id) {
-        if(!wishes.Contains(id) || owner.QuestCompletionData==null)return "无法识别该祈愿";
-        var data=owner.QuestCompletionData;
+    static string CompleteWish(QuestCompletionData data,string id,string expected) {
+        if(data==null)return "祈愿数据尚未就绪";
         var entry=data.GetData(id);
-        if(!entry.IsAccepted)return "该祈愿尚未接取";
         if(entry.IsCompleted)return "该祈愿已完成";
+        if(!ProgressReport.CanCompleteWish(id,expected,entry.IsAccepted,entry.IsCompleted))
+            return "祈愿不存在或状态已变化，请重新确认。";
         // Complete only this stage. SilentlyComplete also completes earlier stages.
+        entry.IsAccepted=true;
         entry.SetCompleted();
         data.SetData(id,entry);
         QuestManager.IncrementVersion();
@@ -162,7 +160,7 @@ public sealed partial class Keeper {
     string Execute(GameManager gm,HeroController h,string[] cmd) {
         if(cmd[3]=="items" && (cmd.Length==7 || cmd.Length==8))return ApplyEquipment(cmd);
         if(cmd[3]=="journal" && cmd.Length==6)return ApplyJournal(cmd[4],cmd[5]);
-        if(cmd[3]=="wish" && cmd.Length==5)return CompleteWish(cmd[4]);
+        if(cmd[3]=="wish" && cmd.Length==6)return CompleteWish(owner.QuestCompletionData,cmd[4],cmd[5]);
         if(cmd[3]=="solid") {StopGhost();return "已恢复碰撞";}
         if(cmd[3]=="ghost") {
             if(!damageReady)return "伤害保护未加载，已阻止无实体";

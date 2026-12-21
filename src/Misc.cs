@@ -27,7 +27,7 @@ public sealed partial class Save {
             Obj d;
             tables[j.Table].TryGetValue(j.Id,out d);
             if(j.Kind=="Wish") {
-                if(d!=null && (bool)d["IsAccepted"])result[j]=(bool)d["IsCompleted"]?1:0;
+                result[j]=d==null?-1:(bool)d["IsCompleted"]?1:(bool)d["IsAccepted"]?0:-1;
             } else result[j]=d!=null && (bool)d["IsDeposited"] && (bool)player[j.Board] && (bool)player["BelltownFurnishingDesk"]?1:0;
         }
         return result;
@@ -206,7 +206,7 @@ public sealed partial class Client {
         if(ok) {
             string status=PluginStatus(out var reply);
             if(reply!=null) {
-                report=reply[4];
+                if(ProgressReport.ValidWishes(reply[4]))report=reply[4];
                 try {
                     bool jump=Extras.Jump(local);
                     Toggle("Jump").IsChecked=jump;
@@ -229,14 +229,19 @@ public sealed partial class Client {
             return;
         }
         string session=live[0];
-        if(!Confirm("存档 "+save.Slot+"：立即完成「"+j.Label+"」("+j.Id+")？\n只标记当前阶段完成，不发放奖励或触发剧情，可能影响后续任务。请在游戏内正常保存。"))return;
-        if(!SameSession(session) || wishReport==null || !wishReport.Split(';').Contains("-"+j.Id)) {
+        int index=Array.IndexOf(ProgressReport.Wishes,j);
+        if(index<0 || wishReport[index]=='+')return;
+        char expected=wishReport[index];
+        string notice=expected=='?'?"此阶段尚未接取，将跳过接取条件并标记为已接取、已完成。":"将直接标记此阶段为已完成。";
+        if(!Confirm("存档 "+save.Slot+"：强制完成「"+j.Label+"」("+j.Id+")？\n"+notice+
+            "\n不补前置阶段、不发放奖励或触发剧情，可能影响后续任务。请在游戏内正常保存。"))return;
+        if(!SameSession(session) || wishReport==null || wishReport[index]!=expected) {
             Txt("ExtraHint").Text="游戏连接或祈愿状态已变化，未发送。";
             return;
         }
-        Send("wish",j.Id);
+        Send("wish",j.Id,expected.ToString());
     }
-    static readonly string[] MiscTerms={"杂项","轻松钓鱼","快速钓鱼","丝母哀嚎","伤害","念珠获取倍数","甲壳碎片获取倍数","甲壳获取倍数","猎人图鉴","钓鱼图鉴","安全屋图鉴","音乐图鉴","祈愿","移动速度倍数","移速","随时更换装备","死亡保留念珠","无限二段跳","甲壳碎片无上限","送货无限耐久"};
+    static readonly string[] MiscTerms={"杂项","轻松钓鱼","快速钓鱼","丝母哀嚎","伤害","念珠获取倍数","甲壳碎片获取倍数","甲壳获取倍数","猎人图鉴","钓鱼图鉴","安全屋图鉴","音乐图鉴","祈愿图鉴","移动速度倍数","移速","随时更换装备","死亡保留念珠","无限二段跳","甲壳碎片无上限","送货无限耐久"};
     readonly HashSet<string> expanded=new HashSet<string>();
     void Unlock(Journal[] entries) {
         try {
@@ -269,23 +274,20 @@ public sealed partial class Client {
         if(progress==null && disk?.CanJournal!=true){panel.Children.Add(Label("图鉴和祈愿支持 1.1.33339 和 1.1.33404 版可用存档","#904467"));return;}
         try {
             var counts=progress==null?disk.Progress():new Dictionary<Journal,int>(progress.Counts);
-            if(wishReport!=null) {
-                var active=new HashSet<string>(wishReport.Split(';'));
-                foreach(var j in Journal.Entries.Where(x=>x.Kind=="Wish")) {
-                    if(active.Contains("+"+j.Id))counts[j]=1;
-                    else if(active.Contains("-"+j.Id))counts[j]=0;
-                    else counts.Remove(j);
-                }
+            if(progress!=null) {
+                for(int i=0;i<ProgressReport.Wishes.Length;i++)
+                    counts[ProgressReport.Wishes[i]]=wishReport==null?-2:wishReport[i]=='+'?1:wishReport[i]=='-'?0:-1;
             }
             if(resetScroll)Get<ScrollViewer>("MiscPane").ScrollToTop();
             string q=Search.Text.Trim();
             if(q=="音乐图鉴")q="音乐";
+            if(q=="祈愿图鉴")q="祈愿";
             bool filter=q.Length>0 && Journal.Entries.Any(j=>j.Match(q) || j.Group.Contains(q));
             foreach(var group in Journal.Entries.GroupBy(j=>j.Group)) {
                 bool wish=group.Key=="祈愿";
                 var all=group.Where(counts.ContainsKey).ToArray();
                 bool byName=filter && !group.Key.Contains(q);
-                var matches=all.Where(j=>!byName || j.Match(q)).OrderBy(j=>wish?counts[j]:0).ToArray();
+                var matches=all.Where(j=>!byName || j.Match(q)).ToArray();
                 if(byName && matches.Length==0)continue;
                 bool done(Journal j)=>counts[j]>=j.Target && (j.Kind!="Hunter" || (progress?.HasBook??disk.HasBook));
                 var header=new DockPanel{Margin=new Thickness(0,3,0,3),Background=Color("#FCEAF1")};
@@ -302,13 +304,13 @@ public sealed partial class Client {
                     button.Content=(open?"▾  ":"▸  ")+group.Key+"    "+matches.Count(done)+" / "+matches.Length;
                     body.Visibility=open?Visibility.Visible:Visibility.Collapsed;
                     if(!open || body.Children.Count>0)return;
-                    if(matches.Length==0)body.Children.Add(Label("暂无已接取的祈愿","#895C73"));
                     foreach(var j in matches) {
                         var row=new DockPanel{Background=System.Windows.Media.Brushes.White,Margin=new Thickness(0,0,0,2)};
-                        var b=new Button{Content=wish?(done(j)?"已完成":"完成"):(done(j)?"已解锁":"解锁"),Width=84,IsEnabled=!done(j) && (wish?CanEdit && wishReport!=null:CanUnlockBooks),Foreground=Color("#AA3565")};
+                        var b=new Button{Content=wish?(done(j)?"已完成":"强制完成"):(done(j)?"已解锁":"解锁"),Width=wish?102:84,IsEnabled=!done(j) && (wish?CanEdit && wishReport!=null:CanUnlockBooks),Foreground=Color("#AA3565")};
                         DockPanel.SetDock(b,Dock.Right);row.Children.Add(b);
                         b.Click+=(s,e)=>Unlock(new[]{j});
-                        var amount=Label(counts[j]+" / "+j.Target,"#825D70",13);amount.Width=88;
+                        string state=counts[j]==-2?"等待同步":counts[j]==-1?"未接取":counts[j]==0?"已接取":"";
+                        var amount=Label(wish?state:counts[j]+" / "+j.Target,"#825D70",13);amount.Width=88;
                         DockPanel.SetDock(amount,Dock.Right);row.Children.Add(amount);
                         var name=Label(j.Label,"#422738");name.Width=222;name.Margin=new Thickness(12,7,0,7);name.ToolTip=j.Label;
                         row.Children.Add(name);row.Children.Add(Label(j.Id,"#8B7180",12));body.Children.Add(row);
@@ -319,7 +321,7 @@ public sealed partial class Client {
                     if(open)expanded.Add(group.Key);else expanded.Remove(group.Key);
                     Show(open);
                 };
-                Show(byName || expanded.Contains(group.Key));
+                Show(byName || (wish && q==group.Key) || expanded.Contains(group.Key));
             }
             if(panel.Children.Count==0)panel.Children.Add(Label("没有匹配的记录","#895C73"));
         } catch(Exception ex){panel.Children.Clear();panel.Children.Add(Label("无法读取图鉴："+ex.Message,"#904467"));}

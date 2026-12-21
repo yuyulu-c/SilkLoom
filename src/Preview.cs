@@ -40,7 +40,10 @@ public class Preview {
     void Poll()=>typeof(Client).GetMethod("Poll",access).Invoke(c,null);
     void State(string ack)=>Bridge.Write(test,"state","session",DateTime.UtcNow.Ticks.ToString(),"Test_Room","12","35","left1","0","1",ack,"OK","1",progress.Encode("session"));
     void Report(string wishes)=>Bridge.Write(test,"effects","session","",Bridge.Version,Extras.Read(test).Signature(Extras.Jump(test)),wishes);
-    Report("-Ant Trapper");
+    var stages=Enumerable.Repeat('?',ProgressReport.Wishes.Length).ToArray();
+    int Stage(string id)=>Array.FindIndex(ProgressReport.Wishes,j=>j.Id==id);
+    stages[Stage("Ant Trapper")]='-';
+    Report(new string(stages));
     State("");Poll();
     void Send(params string[] parts)=>typeof(Client).GetMethod("Send",access).Invoke(c,new object[]{parts});
     Render("SilkLoom/src/Main",975,665);
@@ -150,7 +153,7 @@ public class Preview {
     var v=Extras.Read(test);
     if(v.Geo!=6 || v.Shards!=3 || v.Speed!=1.75f || !v.Easy || !v.Equip || !v.Keep || !v.Cargo || !v.Unlimited || !v.Quiet || !v.One)
         throw new Exception("instant settings");
-    Report("-Ant Trapper");State("");Poll();
+    Report(new string(stages));State("");Poll();
     if(!((TextBlock)w.FindName("ExtraState")).Text.Contains("已生效"))throw new Exception("missing receipt");
     var records=(Panel)w.FindName("Records");
     if(records.Children.Count!=8)throw new Exception("groups");
@@ -166,15 +169,27 @@ public class Preview {
     State(order[1]);Poll();
     if(!((string)((Button)((Panel)records.Children[2]).Children[1]).Content).Contains("1 / 60"))throw new Exception("journal ACK");
     Press((Button)((Panel)records.Children[6]).Children[0]);
-    Button Wish()=> (Button)((DockPanel)((Panel)records.Children[7]).Children[0]).Children[0];
-    if(!Wish().IsEnabled)throw new Exception("missing live wish");
-    typeof(Client).GetMethod("Send",access).Invoke(c,new object[]{new[]{"wish","Ant Trapper"}});
+    Panel Wishes()=> (Panel)records.Children[records.Children.Count-1];
+    Button Wish(int index=0)=> (Button)((DockPanel)Wishes().Children[index]).Children[0];
+    if(Wishes().Children.Count!=78 || !Wish().IsEnabled || !Wish(Stage("Ant Trapper")).IsEnabled)
+        throw new Exception("missing live wish");
+    var search=(TextBox)w.FindName("Search");
+    search.Text="悲恸之海";
+    if(Wishes().Children.Count!=4 || (string)Wish().Content!="强制完成")throw new Exception("stage search");
+    Render("SilkLoom/src/Wishes",865,650);
+    search.Clear();
+    const string target="Bay Final Treasure Final";
+    Send("wish",target,"?");
     var wish=Bridge.Read(test,"request");
-    if(wish.Length!=5 || wish[3]!="wish" || wish[4]!="Ant Trapper")throw new Exception("wish command");
-    Report("+Ant Trapper");State(wish[1]);Poll();
-    if(Wish().IsEnabled || (string)Wish().Content!="已完成" || ((TextBlock)w.FindName("ExtraHint")).Text!="OK")
+    if(wish.Length!=6 || wish[3]!="wish" || wish[4]!=target || wish[5]!="?")throw new Exception("wish command");
+    stages[Stage(target)]='+';
+    Report(new string(stages));State(wish[1]);Poll();
+    if(Wish(Stage(target)).IsEnabled || (string)Wish(Stage(target)).Content!="已完成" ||
+        !Wish(Stage("Bay Final Treasure Pre")).IsEnabled || ((TextBlock)w.FindName("ExtraHint")).Text!="OK")
         throw new Exception("wish receipt");
-    Bridge.Write(test,"effects","other","",Bridge.Version,"","-Ant Trapper");Poll();
+    Report("");Poll();
+    if(Wish().IsEnabled)throw new Exception("empty report");
+    Bridge.Write(test,"effects","other","",Bridge.Version,"",new string(stages));Poll();
     if(((Panel)records.Children[7]).Children[0] is DockPanel && Wish().IsEnabled)throw new Exception("stale wish session");
     Bridge.Write(test,"state","session",DateTime.UtcNow.Ticks.ToString(),"Room","0","0","gate","0","1","","","0");Poll();
     if(((Button)((Panel)records.Children[0]).Children[0]).IsEnabled)throw new Exception("missing live report");

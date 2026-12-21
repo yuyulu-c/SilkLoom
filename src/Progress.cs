@@ -35,6 +35,12 @@ public sealed class Journal {
 
 internal sealed class ProgressReport {
     internal static readonly Journal[] Books=Journal.Entries.Where(j=>j.Kind!="Wish").ToArray();
+    internal static readonly Journal[] Wishes=Journal.Entries.Where(j=>j.Kind=="Wish").ToArray();
+    // One state per catalog stage. A missing report is never evidence of an unaccepted wish.
+    internal static char WishState(bool accepted,bool completed)=>completed?'+':accepted?'-':'?';
+    internal static bool ValidWishes(string report)=>report?.Length==Wishes.Length && report.All(c=>c=='+' || c=='-' || c=='?');
+    internal static bool CanCompleteWish(string id,string expected,bool accepted,bool completed)=>
+        !completed && expected==WishState(accepted,completed).ToString() && Wishes.Any(j=>j.Id==id);
     internal readonly HashSet<Item> Owned=new HashSet<Item>(),Pinned=new HashSet<Item>();
     internal readonly Dictionary<Journal,int> Counts=new Dictionary<Journal,int>();
     internal bool HasBook;

@@ -25,6 +25,14 @@ class ExtraTests {
         Check(!retry.Allow(pool,12,true) && !retry.Allow(pool,13,true) && !retry.Allow(new object(),14,true),"retry isolation");
         Check(Item.ResetLure("HasLocketLure",2) && !Item.ResetLure("HasLocketLure",1) && Item.ResetLure("Linecaster",1),"lure selection");
         Check(Journal.Entries.Where(j=>j.Kind=="Wish").Select(j=>j.Id).Distinct().Count()==78,"wishes");
+        Check(ProgressReport.ValidWishes(new string('?',78)) && !ProgressReport.ValidWishes("") &&
+            !ProgressReport.ValidWishes(new string('-',77)) && !ProgressReport.ValidWishes(new string('x',78)),"wish report");
+        foreach(var w in ProgressReport.Wishes) {
+            Check(ProgressReport.CanCompleteWish(w.Id,"?",false,false) && ProgressReport.CanCompleteWish(w.Id,"-",true,false),"force wish");
+            Check(!ProgressReport.CanCompleteWish(w.Id,"?",true,false) && !ProgressReport.CanCompleteWish(w.Id,"-",false,false) &&
+                !ProgressReport.CanCompleteWish(w.Id,"+",true,true),"stale or completed wish");
+        }
+        Check(!ProgressReport.CanCompleteWish("Unknown","?",false,false),"unknown wish");
         Bridge.Write(temp,"extras","0","1","0","0","2","4");
         Check(Extras.Read(temp).Easy && Extras.Read(temp).Speed==1,"migration");
         Extras.SetJump(temp,true);
@@ -74,6 +82,7 @@ class ExtraTests {
             Check(Journal.All.All(j=>counts[j.Id]>=j.Target) && initial.All(x=>counts[x.Key]>=x.Value),"threshold");
             Check(final.JournalPlan(Journal.All).SequenceEqual(all),"idempotence");
             var wish=final.Progress().Keys.First(j=>j.Kind=="Wish");
+            Check(final.Progress().Keys.Count(j=>j.Kind=="Wish")==78,"all wishes visible offline");
             try{final.CollectionPlan(new[]{wish});throw new Exception("offline wish");}catch(InvalidDataException){}
             foreach(string category in new[]{"钓鱼图鉴","安全屋图鉴"}) {
                 var before=final.Progress();
